@@ -327,6 +327,48 @@ def tool_report_generator(title: str, sections: dict | None = None) -> str:
     return "\n".join(out)[:1200]
 
 
+
+def _get_gestor_candidatos():
+    from candidatos_memoria import GestorMemoriaCandidatos
+    return GestorMemoriaCandidatos()
+
+
+def tool_candidate_propose(origen: str, contexto: str, respuesta: str, version: int = 1) -> str:
+    reg = _get_gestor_candidatos().registrar_candidato(
+        origen=origen,
+        contexto=contexto,
+        respuesta=respuesta,
+        version=version,
+    )
+    return json.dumps({"ok": True, "candidato": reg}, ensure_ascii=False)
+
+
+def tool_candidate_list(estado: str | None = None) -> str:
+    gestor = _get_gestor_candidatos()
+    if not gestor.ruta_candidatos.exists():
+        return json.dumps({"ok": True, "candidatos": []}, ensure_ascii=False)
+    items = json.loads(gestor.ruta_candidatos.read_text(encoding="utf-8"))
+    if estado:
+        items = [it for it in items if it.get("estado") == estado]
+    return json.dumps({"ok": True, "candidatos": items}, ensure_ascii=False)
+
+
+def tool_candidate_review(
+    candidato_id: str,
+    accion: str = "aprobar",
+    actor: str = "ramon",
+    retirar: bool = False,
+) -> str:
+    gestor = _get_gestor_candidatos()
+    act = (accion or "").strip().lower()
+    if act in {"aprobar", "promover"}:
+        out = gestor.aprobar_candidato(candidato_id=candidato_id, actor=actor)
+        return json.dumps({"ok": True, "accion": "aprobado", "registro": out}, ensure_ascii=False)
+    if act == "rechazar":
+        out = gestor.rechazar_candidato(candidato_id=candidato_id, actor=actor, retirar=bool(retirar))
+        return json.dumps({"ok": True, "accion": "rechazado", "registro": out}, ensure_ascii=False)
+    return json.dumps({"ok": False, "error": f"Acción inválida: {accion}"}, ensure_ascii=False)
+
 LIGHT_TOOLS = {
     "file_read": lambda a: tool_file_read(a.get("path", ""), a.get("max_lines", 120)),
     "file_search": lambda a: tool_file_search(a.get("pattern", ""), a.get("subdir", "."), a.get("max_results", 30)),
@@ -345,6 +387,19 @@ LIGHT_TOOLS = {
         a.get("prompt", ""),
         a.get("payload"),
         a.get("timeout", 8),
+    ),
+    "candidate_propose": lambda a: tool_candidate_propose(
+        a.get("origen", ""),
+        a.get("contexto", ""),
+        a.get("respuesta", ""),
+        a.get("version", 1),
+    ),
+    "candidate_list": lambda a: tool_candidate_list(a.get("estado")),
+    "candidate_review": lambda a: tool_candidate_review(
+        a.get("candidato_id", ""),
+        a.get("accion", "aprobar"),
+        a.get("actor", "ramon"),
+        bool(a.get("retirar", False)),
     ),
 }
 
