@@ -383,6 +383,92 @@ def tool_candidate_review(
         return json.dumps({"ok": True, "accion": "rechazado", "registro": out}, ensure_ascii=False)
     return json.dumps({"ok": False, "error": f"Acción inválida: {accion}"}, ensure_ascii=False)
 
+REA_ALLOWED_COMMANDS = {
+    "doctor",
+    "capabilities",
+    "analyze",
+    "analyze-javascript-application",
+    "decompile",
+    "xrefs",
+    "demangle-swift",
+}
+REA_LAUNCHER_SCRIPT = Path("/home/ramon/REMI_CORE/modules/remi-mcp-rea/start_mcp_rea.sh")
+
+
+def tool_rea_analyze(
+    command: str = "doctor",
+    target: str = "",
+    timeout: int = 15,
+    propose_candidate: bool = False,
+    contexto: str = "",
+) -> str:
+    cmd = (command or "doctor").strip()
+    if cmd not in REA_ALLOWED_COMMANDS:
+        return json.dumps(
+            {
+                "ok": False,
+                "error": f"Subcomando REA no permitido: {cmd}",
+                "allowed_commands": sorted(REA_ALLOWED_COMMANDS),
+            },
+            ensure_ascii=False,
+        )
+
+    args = ["npx", "-y", "rea-agents", cmd]
+    clean_target = (target or "").strip()
+    if clean_target:
+        p = Path(clean_target)
+        if p.suffix.lower() in BLOCKED_SUFFIXES or p.name.startswith(".env"):
+            return json.dumps({"ok": False, "error": "Ruta bloqueada por política de seguridad."}, ensure_ascii=False)
+        if not p.exists():
+            return json.dumps({"ok": False, "error": f"Objetivo no encontrado: {clean_target}"}, ensure_ascii=False)
+        args.append(str(p))
+
+    safe_timeout = max(3, min(int(timeout), 30))
+    args.extend(["--format", "json"])
+
+    env = dict(os.environ)
+    env["NODE_ENV"] = "production"
+
+    try:
+        proc = subprocess.run(
+            args,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=safe_timeout,
+            check=False,
+            env=env,
+        )
+    except Exception as e:
+        return json.dumps({"ok": False, "error": f"Error ejecutando REA: {e}"}, ensure_ascii=False)
+
+    raw_out = (proc.stdout or proc.stderr or "").strip()
+    redacted_out = tool_redact(raw_out[:1200])
+    payload = {
+        "ok": proc.returncode == 0,
+        "returncode": proc.returncode,
+        "command": cmd,
+        "launcher_present": REA_LAUNCHER_SCRIPT.exists(),
+        "output": redacted_out,
+    }
+
+    if proc.returncode == 0 and propose_candidate and redacted_out:
+        try:
+            prop = json.loads(
+                tool_candidate_propose(
+                    origen="rea:6.7.0",
+                    contexto=(contexto or f"{cmd} {clean_target}").strip()[:300],
+                    respuesta=redacted_out,
+                )
+            )
+            if prop.get("ok") and isinstance(prop.get("candidato"), dict):
+                payload["candidato_id"] = prop["candidato"].get("id")
+                payload["candidato_estado"] = prop["candidato"].get("estado", "pendiente")
+        except Exception as e:
+            payload["candidato_error"] = str(e)
+
+    return json.dumps(payload, ensure_ascii=False)
+
 LIGHT_TOOLS = {
     "file_read": lambda a: tool_file_read(a.get("path", ""), a.get("max_lines", 120)),
     "file_search": lambda a: tool_file_search(a.get("pattern", ""), a.get("subdir", "."), a.get("max_results", 30)),
@@ -414,6 +500,13 @@ LIGHT_TOOLS = {
         a.get("accion", "aprobar"),
         a.get("actor", "ramon"),
         bool(a.get("retirar", False)),
+    ),
+    "rea_analyze": lambda a: tool_rea_analyze(
+        a.get("command", "doctor"),
+        a.get("target", ""),
+        a.get("timeout", 15),
+        bool(a.get("propose_candidate", False)),
+        a.get("contexto", ""),
     ),
 }
 
