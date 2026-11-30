@@ -469,6 +469,112 @@ def tool_rea_analyze(
 
     return json.dumps(payload, ensure_ascii=False)
 
+RAG_DEFAULT_DOCS = [
+    "README.md",
+    "persona_manifest.md",
+    "candidatos_memoria.py",
+    "server.py",
+]
+
+
+def _rag_chunks_from_text(source: str, kind: str, text: str, max_chars: int = 420) -> list[dict]:
+    chunks = []
+    buf = []
+    cur_len = 0
+    for line in text.splitlines():
+        s = line.strip()
+        if not s:
+            if buf:
+                chunks.append({"source": source, "kind": kind, "text": " ".join(buf)[:max_chars]})
+                buf = []
+                cur_len = 0
+            continue
+        if cur_len + len(s) + 1 > max_chars and buf:
+            chunks.append({"source": source, "kind": kind, "text": " ".join(buf)[:max_chars]})
+            buf = [s]
+            cur_len = len(s)
+        else:
+            buf.append(s)
+            cur_len += len(s) + 1
+    if buf:
+        chunks.append({"source": source, "kind": kind, "text": " ".join(buf)[:max_chars]})
+    return chunks
+
+
+def tool_rag_search(query: str, top_k: int = 4, include_curada: bool = True) -> str:
+    q = (query or "").strip().lower()
+    if not q:
+        return json.dumps({"ok": False, "error": "Consulta vacía para RAG."}, ensure_ascii=False)
+
+    terms = [t for t in q.replace("/", " ").replace("_", " ").split() if len(t) >= 2]
+    if not terms:
+        terms = [q]
+
+    k = max(1, min(int(top_k), 6))
+    corpus: list[dict] = []
+
+    if include_curada:
+        try:
+            gestor = _get_gestor_candidatos()
+            if gestor.ruta_curada.exists():
+                curada_data = json.loads(gestor.ruta_curada.read_text(encoding="utf-8"))
+                if isinstance(curada_data, list):
+                    for entry in curada_data:
+                        if isinstance(entry, dict):
+                            body = f"{entry.get('contexto', '')} — {entry.get('respuesta', '')}".strip(" —")
+                            if body:
+                                corpus.append(
+                                    {
+                                        "source": "curada.json",
+                                        "kind": "curated_memory",
+                                        "text": body[:420],
+                                        "boost": 1.5,
+                                    }
+                                )
+        except Exception:
+            pass
+
+    extra_tools = sorted(f"tools_ondemand/{p.name}" for p in Path("tools_ondemand").glob("*.py") if p.name != "__init__.py")
+    for rel in RAG_DEFAULT_DOCS + extra_tools:
+        try:
+            safe_p = _safe_path(rel)
+            if not safe_p.exists() or not safe_p.is_file():
+                continue
+            if safe_p.suffix.lower() in BLOCKED_SUFFIXES or safe_p.name.startswith(".env"):
+                continue
+            raw_text = safe_p.read_text(encoding="utf-8", errors="replace")[:25000]
+            for ch in _rag_chunks_from_text(rel, "repo_doc_code", raw_text):
+                ch["boost"] = 1.0
+                corpus.append(ch)
+        except Exception:
+            continue
+
+    scored = []
+    for item in corpus:
+        hay = item["text"].lower()
+        hits = sum(1 for t in terms if t in hay)
+        if hits > 0:
+            score = round(hits * item.get("boost", 1.0), 2)
+            scored.append(
+                {
+                    "score": score,
+                    "source": item["source"],
+                    "kind": item["kind"],
+                    "snippet": tool_redact(item["text"]),
+                }
+            )
+
+    scored.sort(key=lambda x: (-x["score"], x["source"]))
+    return json.dumps(
+        {
+            "ok": True,
+            "query": tool_redact(query[:200]),
+            "matches_count": len(scored[:k]),
+            "results": scored[:k],
+        },
+        ensure_ascii=False,
+    )
+
 LIGHT_TOOLS = {
     "file_read": lambda a: tool_file_read(a.get("path", ""), a.get("max_lines", 120)),
     "file_search": lambda a: tool_file_search(a.get("pattern", ""), a.get("subdir", "."), a.get("max_results", 30)),
@@ -507,6 +613,11 @@ LIGHT_TOOLS = {
         a.get("timeout", 15),
         bool(a.get("propose_candidate", False)),
         a.get("contexto", ""),
+    ),
+    "rag_search": lambda a: tool_rag_search(
+        a.get("query", ""),
+        a.get("top_k", 4),
+        bool(a.get("include_curada", True)),
     ),
 }
 
