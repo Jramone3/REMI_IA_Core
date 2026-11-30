@@ -509,7 +509,7 @@ def _consultar_cerebras(prompt_usuario: str, system_prompt: str, model_name: str
 
 
 def _build_runtime_system_prompt(system_prompt: str) -> str:
-    now_local = datetime.now().astimezone()
+    now_local = datetime.datetime.now().astimezone()
     tz_label = now_local.strftime("%Z (UTC%z)")
     clock_note = (
         f"\n\n[RELOJ DEL SISTEMA VERIFICADO EN TIEMPO REAL]\n"
