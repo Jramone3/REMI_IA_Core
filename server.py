@@ -501,79 +501,81 @@ def _rag_chunks_from_text(source: str, kind: str, text: str, max_chars: int = 42
     return chunks
 
 
-def tool_rag_search(query: str, top_k: int = 4, include_curada: bool = True) -> str:
+def _rag_terms(query: str) -> list[str]:
     q = (query or "").strip().lower()
     if not q:
-        return json.dumps({"ok": False, "error": "Consulta vacía para RAG."}, ensure_ascii=False)
+        return []
+    tokens = re.findall(r"[a-záéíóúñ0-9_]{2,}", q)
+    out = []
+    for tok in tokens:
+        if tok not in out:
+            out.append(tok)
+        if "_" in tok:
+            for part in tok.split("_"):
+                if len(part) >= 3 and part not in out:
+                    out.append(part)
+    return out[:12]
 
-    terms = [t for t in q.replace("/", " ").replace("_", " ").split() if len(t) >= 2]
+def _rag_scored_matches(query: str, top_k: int = 4, include_curada: bool = True) -> list[dict]:
+    terms = _rag_terms(query)
     if not terms:
-        terms = [q]
-
+        return []
     k = max(1, min(int(top_k), 6))
-    corpus: list[dict] = []
-
+    corpus = []
     if include_curada:
         try:
-            gestor = _get_gestor_candidatos()
-            if gestor.ruta_curada.exists():
-                curada_data = json.loads(gestor.ruta_curada.read_text(encoding="utf-8"))
-                if isinstance(curada_data, list):
-                    for entry in curada_data:
-                        if isinstance(entry, dict):
-                            body = f"{entry.get('contexto', '')} — {entry.get('respuesta', '')}".strip(" —")
+            g = _get_gestor_candidatos()
+            if g.ruta_curada.exists():
+                data = json.loads(g.ruta_curada.read_text(encoding="utf-8"))
+                if isinstance(data, list):
+                    for e in data:
+                        if isinstance(e, dict):
+                            body = f"{e.get('contexto', '')} - {e.get('respuesta', '')}".strip(" -")
                             if body:
-                                corpus.append(
-                                    {
-                                        "source": "curada.json",
-                                        "kind": "curated_memory",
-                                        "text": body[:420],
-                                        "boost": 1.5,
-                                    }
-                                )
+                                corpus.append({"source": "curada.json", "kind": "curated_memory", "text": body[:420], "boost": 1.5})
         except Exception:
             pass
-
-    extra_tools = sorted(f"tools_ondemand/{p.name}" for p in Path("tools_ondemand").glob("*.py") if p.name != "__init__.py")
+    extra_tools = sorted(f"tools_ondemand/{x.name}" for x in Path("tools_ondemand").glob("*.py") if x.name != "__init__.py")
     for rel in RAG_DEFAULT_DOCS + extra_tools:
         try:
-            safe_p = _safe_path(rel)
-            if not safe_p.exists() or not safe_p.is_file():
+            repo_dir = Path(__file__).resolve().parent; cand = (repo_dir / rel).resolve(); sp = cand if cand.exists() else _safe_path(rel)
+            if not sp.exists() or not sp.is_file() or sp.suffix.lower() in BLOCKED_SUFFIXES or sp.name.startswith(".env"):
                 continue
-            if safe_p.suffix.lower() in BLOCKED_SUFFIXES or safe_p.name.startswith(".env"):
-                continue
-            raw_text = safe_p.read_text(encoding="utf-8", errors="replace")[:25000]
-            for ch in _rag_chunks_from_text(rel, "repo_doc_code", raw_text):
+            raw = sp.read_text(encoding="utf-8", errors="replace")[:80000]
+            for ch in _rag_chunks_from_text(rel, "repo_doc_code", raw):
                 ch["boost"] = 1.0
                 corpus.append(ch)
         except Exception:
             continue
-
     scored = []
     for item in corpus:
-        hay = item["text"].lower()
-        hits = sum(1 for t in terms if t in hay)
+        words = set(re.findall(r"[a-záéíóúñ0-9_]{2,}", item["text"].lower()))
+        hits = sum(1 for t in terms if t in words)
         if hits > 0:
-            score = round(hits * item.get("boost", 1.0), 2)
-            scored.append(
-                {
-                    "score": score,
-                    "source": item["source"],
-                    "kind": item["kind"],
-                    "snippet": tool_redact(item["text"]),
-                }
-            )
-
+            scored.append({"score": round(hits * item.get("boost", 1.0), 2), "source": item["source"], "kind": item["kind"], "snippet": tool_redact(item["text"])})
     scored.sort(key=lambda x: (-x["score"], x["source"]))
-    return json.dumps(
-        {
-            "ok": True,
-            "query": tool_redact(query[:200]),
-            "matches_count": len(scored[:k]),
-            "results": scored[:k],
-        },
-        ensure_ascii=False,
-    )
+    return scored[:k]
+
+def _build_rag_context_block(query: str, top_k: int = 3, max_chars: int = 900) -> str:
+    matches = _rag_scored_matches(query, top_k=top_k, include_curada=True)
+    if not matches:
+        return ""
+    lines = ["\n\n[CONTEXTO RAG RECUPERADO - SOLO LECTURA]", "Fragmentos relevantes de memoria curada y documentacion del repositorio:"]
+    used = sum(len(x) for x in lines)
+    for m in matches:
+        row = f"- ({m['source']}, score={m['score']}): {m['snippet']}"
+        if used + len(row) + 1 > max_chars:
+            break
+        lines.append(row)
+        used += len(row) + 1
+    return "\n".join(lines) if len(lines) > 2 else ""
+
+def tool_rag_search(query: str, top_k: int = 4, include_curada: bool = True) -> str:
+    q = (query or "").strip()
+    if not q:
+        return json.dumps({"ok": False, "error": "Consulta vacia para RAG."}, ensure_ascii=False)
+    matches = _rag_scored_matches(q, top_k=top_k, include_curada=include_curada)
+    return json.dumps({"ok": True, "query": tool_redact(q[:200]), "matches_count": len(matches), "results": matches}, ensure_ascii=False)
 
 LIGHT_TOOLS = {
     "file_read": lambda a: tool_file_read(a.get("path", ""), a.get("max_lines", 120)),
@@ -730,7 +732,7 @@ def _build_runtime_system_prompt(system_prompt: str) -> str:
 def consultar_remi(prompt_usuario: str, system_prompt: str):
     """Primary inference via Cerebras with local Ollama (remi:3b) fallback."""
     global LAST_INFERENCE_ENGINE
-    effective_system_prompt = _build_runtime_system_prompt(system_prompt)
+    effective_system_prompt = _build_runtime_system_prompt(system_prompt) + _build_rag_context_block(prompt_usuario, top_k=3)
     cerebras_model = (os.getenv("CEREBRAS_MODEL") or "qwen-3.8-27b").strip()
     try:
         cerebras_out = _consultar_cerebras(prompt_usuario, effective_system_prompt, cerebras_model)
