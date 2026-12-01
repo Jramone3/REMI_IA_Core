@@ -1,9 +1,9 @@
-fastapi>=0.110.0
+fastapi>=0.115.6
 uvicorn>=0.29.0
-streamlit>=1.35.0
+streamlit>=1.41.0
 python-dotenv>=1.0.1
-pymongo>=4.7.0
-web3>=6.15.0
-requests>=2.31.0
+pymongo>=4.11.0
+web3>=6.20.0
+requests>=2.32.3
 gTTS>=2.5.1
 ollama>=0.2.0
