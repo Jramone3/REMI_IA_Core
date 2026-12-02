@@ -31,3 +31,9 @@ If you discover a security vulnerability, dependency exposure, or supply-chain i
 - Send an encrypted or plain report to remi.bunker.sys@proton.me (you may encrypt using public key 7A477C199278F7F9).
 - Include affected repository, tag/commit hash, reproduction steps, and impact assessment.
 - Initial acknowledgment is provided within 72 hours, followed by a coordinated patch and GPG-signed advisory release.
+
+## Network Binding & API Authentication (`server.py` vs. Docker)
+
+- **Local execution (`python3 server.py`):** Binds by default to `127.0.0.1:5000` (`REMI_HOST` / `REMI_PORT`) so the API is not exposed to external network interfaces unless explicitly configured.
+- **Container execution (`Dockerfile`):** Binds Uvicorn to `0.0.0.0:5000` as required for container port mapping.
+- **Production / Network-Exposed Deployments:** Always set `REMI_API_KEY` in the environment. When `REMI_API_KEY` is configured, `POST /api/remi` enforces constant-time verification (`hmac.compare_digest`) via the `X-REMI-Token` HTTP header and rejects unauthenticated requests with `401 Unauthorized`.
