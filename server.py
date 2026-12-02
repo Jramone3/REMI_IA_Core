@@ -22,7 +22,7 @@ import threading
 import uuid
 from urllib.parse import urlparse
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 import ollama
@@ -844,8 +844,27 @@ async def api_status():
     }
 
 
+
+def _verify_remi_token(x_remi_token: str | None) -> None:
+    expected = os.getenv("REMI_API_KEY", "").strip()
+    if not expected:
+        return
+    if not x_remi_token or not hmac.compare_digest(x_remi_token.strip(), expected):
+        raise HTTPException(status_code=401, detail="Invalid or missing X-REMI-Token.")
+
+
+@app.get("/health")
+async def health_check():
+    return {
+        "status": "ok",
+        "service": "remi-ia-core",
+        "auth_enabled": bool(os.getenv("REMI_API_KEY", "").strip()),
+    }
+
+
 @app.post("/api/remi")
-async def endpoint_remi(req: RemiRequest):
+async def endpoint_remi(req: RemiRequest, x_remi_token: str | None = Header(default=None)):
+    _verify_remi_token(x_remi_token)
     user_msg = (req.message or "").strip()
     if not user_msg:
         raise HTTPException(status_code=400, detail="Message cannot be empty.")
