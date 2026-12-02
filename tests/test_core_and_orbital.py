@@ -126,7 +126,7 @@ def test_root_main_health_endpoint(monkeypatch):
 
     main_path = Path("/home/ramon/REMI_CORE/main.py")
     if not main_path.exists():
-        pytest.skip("Host-level /home/ramon/REMI_CORE/main.py not present in isolated CI runner")
+        import pytest; pytest.skip("Host-level /home/ramon/REMI_CORE/main.py not present in isolated CI runner")
     spec = importlib.util.spec_from_file_location("remi_root_main", str(main_path))
     mod = importlib.util.module_from_spec(spec)
     assert spec and spec.loader
