@@ -1,5 +1,8 @@
 # REMI_IA_Core: Sovereign Digital Persona & Multi-Pillar Perception Framework
 
+[![CI Suite](https://github.com/Jramone3/REMI_IA_Core/actions/workflows/ci-core.yml/badge.svg)](https://github.com/Jramone3/REMI_IA_Core/actions/workflows/ci-core.yml) [![Supply-Chain SBOM](https://github.com/Jramone3/REMI_IA_Core/actions/workflows/sbom-supply-chain.yml/badge.svg)](https://github.com/Jramone3/REMI_IA_Core/actions/workflows/sbom-supply-chain.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+
 **REMI** (*Resilient Entity & Modular Intelligence*) es el núcleo modular de inteligencia artificial y percepción en tiempo real de **Jramonrivasg** (`Jramone3`). Combina orquestación de modelos, herramientas bajo demanda, recuperación de contexto RAG, supervisión de servicio y una matriz de percepción orbital y espacial.
 
 Dentro del ecosistema de repositorios, **REMI_IA_Core** concentra el núcleo modular, el orquestador y los módulos de percepción, mientras que `REMI_Enterprise_Suite` (`Jramone3/REMI_Enterprise_Suite`) y `REMI_Enterprise_Clean` (`Jramone3/REMI_Enterprise_Clean`) agrupan las variantes orientadas a despliegue empresarial y limpieza de flujos.
