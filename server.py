@@ -39,8 +39,12 @@ except ImportError:
 # ==============================================================================
 # NEURAL CORE & ENVIRONMENTAL CONTEXT INJECTION (sda7 & Bunker Matrix)
 # ==============================================================================
-sys.path.append("/home/ramon/REMI_CORE")
-sys.path.append("/home/ramon/REMI_CORE/bunker_respaldo/REMI_BUNKER_MASTER/remi_graphify")
+_REPO_ROOT = Path(os.getenv("REMI_CORE_ROOT", Path(__file__).resolve().parent)).resolve()
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+_GRAPHIFY_DIR = _REPO_ROOT / "bunker_respaldo/REMI_BUNKER_MASTER/remi_graphify"
+if _GRAPHIFY_DIR.exists() and str(_GRAPHIFY_DIR) not in sys.path:
+    sys.path.append(str(_GRAPHIFY_DIR))
 
 try:
     from remi_brain import consultar_grafo_neuronal
@@ -94,7 +98,7 @@ LOG_PATH = str(
     Path.home()
     / "REMI_CORE/bunker/REMI/ARCHIVOS_PERSONALES_RAMON/Proyecto_Remi_IA_App/REMI_CHATS/remi_output.log"
 )
-VEGA_SCRIPT_PATH = "/home/ramon/REMI_CORE/core/vega_tts.py"
+VEGA_SCRIPT_PATH = str(_REPO_ROOT / "core/vega_tts.py")
 
 ALLOWED_DIAG_PREFIXES = (
     "uptime",
@@ -104,7 +108,7 @@ ALLOWED_DIAG_PREFIXES = (
     "ss -tulnp",
 )
 
-BASE_REPO_DIR = Path("/home/ramon/REMI_CORE").resolve()
+BASE_REPO_DIR = _REPO_ROOT
 BLOCKED_SEGMENTS = {".git", "node_modules", ".venv", "__pycache__", ".next"}
 BLOCKED_SUFFIXES = {".env", ".pem", ".key", ".pfx", ".p12", ".sqlite", ".db"}
 
@@ -392,7 +396,7 @@ REA_ALLOWED_COMMANDS = {
     "xrefs",
     "demangle-swift",
 }
-REA_LAUNCHER_SCRIPT = Path("/home/ramon/REMI_CORE/modules/remi-mcp-rea/start_mcp_rea.sh")
+REA_LAUNCHER_SCRIPT = _REPO_ROOT / "modules/remi-mcp-rea/start_mcp_rea.sh"
 
 
 def tool_rea_analyze(
@@ -898,4 +902,6 @@ if __name__ == "__main__":
         print("[SUCCESS] Orbital Gateway (5 Pillars) integrated successfully.")
     else:
         print(f"[WARN] Orbital Gateway unavailable: {ORBITAL_IMPORT_ERROR}")
-    uvicorn.run(app, host="0.0.0.0", port=5000)
+    _host = os.getenv("REMI_HOST", "127.0.0.1")
+    _port = int(os.getenv("REMI_PORT", "5000"))
+    uvicorn.run(app, host=_host, port=_port)
