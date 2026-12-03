@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:2cd55e58-5fce-4c86-b666-e9838c8525b5",
+  "serialNumber": "urn:uuid:58069621-f090-4134-b62b-961c8643813e",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-03T12:47:48Z",
+    "timestamp": "2026-12-03T13:00:32Z",
     "lifecycles": [
       {
         "phase": "pre-build"
@@ -481,6 +481,24 @@
       "type": "application",
       "bom-ref": "9-ollama",
       "name": "ollama",
+      "supplier": {
+        "name": "Ollama",
+        "contact": [
+          {
+            "email": "hello@ollama.com"
+          }
+        ]
+      },
+      "description": "The official Python client for Ollama.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "url": "https://opensource.org/license/mit/",
+            "acknowledgement": "concluded"
+          }
+        }
+      ],
       "externalReferences": [
         {
           "url": "https://pypi.org/project/ollama/#files",
@@ -496,6 +514,7 @@
         ]
       },
       "purl": "pkg:pypi/ollama@0.6.4",
+      "cpe": "cpe:2.3:a:ollama:ollama::*:*:*:*:*:*:*",
       "properties": [
         {
           "name": "language",
@@ -510,18 +529,7 @@
           "value": ">=0.6.1"
         }
       ],
-      "version": "0.6.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT",
-            "acknowledgement": "declared"
-          }
-        }
-      ],
-      "supplier": {
-        "name": "Ollama contributors"
-      }
+      "version": "0.6.4"
     }
   ],
   "dependencies": [

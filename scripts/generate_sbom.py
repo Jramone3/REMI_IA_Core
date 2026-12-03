@@ -164,6 +164,26 @@ def enrich_sbom(
 
 
 
+def run_sbom4python(req_file: Path) -> dict:
+    with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tmp:
+        tmp_path = Path(tmp.name)
+    try:
+        cli = shutil.which("sbom4python") or str(Path.home() / ".local" / "bin" / "sbom4python")
+        cmd = [
+            cli,
+            "--sbom", "cyclonedx",
+            "--format", "json",
+            "-r", str(req_file),
+            "-o", str(tmp_path),
+        ]
+        subprocess.run(cmd, check=True)
+        return json.loads(tmp_path.read_text(encoding="utf-8"))
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink()
+
+
+
 def main() -> None:
     OUT_SBOM.parent.mkdir(parents=True, exist_ok=True)
     existing_vers = existing_component_versions(OUT_SBOM)
