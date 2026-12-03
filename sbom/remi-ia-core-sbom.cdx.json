@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:210954fe-197b-407c-ba02-0efdc3e29379",
+  "serialNumber": "urn:uuid:75b910fe-a4d2-4962-b539-695ddea172c3",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-03T12:32:03Z",
+    "timestamp": "2026-12-03T12:37:55Z",
     "lifecycles": [
       {
         "phase": "pre-build"
@@ -89,7 +89,7 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "/home/ramon/REMI_CORE/repos/REMI_IA_Core/requirements.txt"
+            "location": "requirements.txt"
           }
         ]
       },
@@ -99,10 +99,6 @@
         {
           "name": "language",
           "value": "Python"
-        },
-        {
-          "name": "python_version",
-          "value": "3.10.12"
         },
         {
           "name": "remi:source-manifest",
@@ -152,7 +148,7 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "/home/ramon/REMI_CORE/repos/REMI_IA_Core/requirements.txt"
+            "location": "requirements.txt"
           }
         ]
       },
@@ -162,10 +158,6 @@
         {
           "name": "language",
           "value": "Python"
-        },
-        {
-          "name": "python_version",
-          "value": "3.10.12"
         },
         {
           "name": "remi:source-manifest",
@@ -192,7 +184,7 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "/home/ramon/REMI_CORE/repos/REMI_IA_Core/requirements.txt"
+            "location": "requirements.txt"
           }
         ]
       },
@@ -201,10 +193,6 @@
         {
           "name": "language",
           "value": "Python"
-        },
-        {
-          "name": "python_version",
-          "value": "3.10.12"
         },
         {
           "name": "remi:source-manifest",
@@ -261,7 +249,7 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "/home/ramon/REMI_CORE/repos/REMI_IA_Core/requirements.txt"
+            "location": "requirements.txt"
           }
         ]
       },
@@ -271,10 +259,6 @@
         {
           "name": "language",
           "value": "Python"
-        },
-        {
-          "name": "python_version",
-          "value": "3.10.12"
         },
         {
           "name": "remi:source-manifest",
@@ -324,7 +308,7 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "/home/ramon/REMI_CORE/repos/REMI_IA_Core/requirements.txt"
+            "location": "requirements.txt"
           }
         ]
       },
@@ -334,10 +318,6 @@
         {
           "name": "language",
           "value": "Python"
-        },
-        {
-          "name": "python_version",
-          "value": "3.10.12"
         },
         {
           "name": "remi:source-manifest",
@@ -364,7 +344,7 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "/home/ramon/REMI_CORE/repos/REMI_IA_Core/requirements.txt"
+            "location": "requirements.txt"
           }
         ]
       },
@@ -373,10 +353,6 @@
         {
           "name": "language",
           "value": "Python"
-        },
-        {
-          "name": "python_version",
-          "value": "3.10.12"
         },
         {
           "name": "remi:source-manifest",
@@ -433,7 +409,7 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "/home/ramon/REMI_CORE/repos/REMI_IA_Core/requirements.txt"
+            "location": "requirements.txt"
           }
         ]
       },
@@ -443,10 +419,6 @@
         {
           "name": "language",
           "value": "Python"
-        },
-        {
-          "name": "python_version",
-          "value": "3.10.12"
         },
         {
           "name": "remi:source-manifest",
@@ -473,7 +445,7 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "/home/ramon/REMI_CORE/repos/REMI_IA_Core/requirements.txt"
+            "location": "requirements.txt"
           }
         ]
       },
@@ -482,10 +454,6 @@
         {
           "name": "language",
           "value": "Python"
-        },
-        {
-          "name": "python_version",
-          "value": "3.10.12"
         },
         {
           "name": "remi:source-manifest",
@@ -523,7 +491,7 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "/home/ramon/REMI_CORE/repos/REMI_IA_Core/requirements.txt"
+            "location": "requirements.txt"
           }
         ]
       },
@@ -532,10 +500,6 @@
         {
           "name": "language",
           "value": "Python"
-        },
-        {
-          "name": "python_version",
-          "value": "3.10.12"
         },
         {
           "name": "remi:source-manifest",

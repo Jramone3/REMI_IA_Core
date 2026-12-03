@@ -47,6 +47,21 @@ FALLBACK_META = {
 }
 
 
+
+def pinned_versions(path: Path) -> dict[str, str]:
+    versions: dict[str, str] = {}
+    if not path.exists():
+        return versions
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or line.startswith("-r"):
+            continue
+        m = re.match(r"^([A-Za-z0-9_.-]+)(?:\[[^\]]+\])?\s*==\s*([^\s;#]+)", line)
+        if m:
+            versions[m.group(1).lower()] = m.group(2).strip()
+    return versions
+
+
 def parse_constraints(path: Path) -> dict[str, str]:
     constraints: dict[str, str] = {}
     if not path.exists():
@@ -83,7 +98,8 @@ def run_sbom4python(req_file: Path) -> dict:
             tmp_path.unlink()
 
 
-def enrich_sbom(sbom: dict, constraints: dict[str, str]) -> dict:
+def enrich_sbom(sbom: dict, constraints: dict[str, str], pins: dict[str, str] | None = None) -> dict:
+    pins = pins or {}
     sbom["bomFormat"] = "CycloneDX"
     sbom["specVersion"] = "1.7"
     sbom["$schema"] = "http://cyclonedx.org/schema/bom-1.7.schema.json"
@@ -102,9 +118,15 @@ def enrich_sbom(sbom: dict, constraints: dict[str, str]) -> dict:
             try:
                 comp["version"] = md.version(raw_name)
             except md.PackageNotFoundError:
-                pass
+                if norm_name in pins:
+                    comp["version"] = pins[norm_name]
         if comp.get("version") and comp.get("purl") and "@" not in comp["purl"]:
             comp["purl"] = f"{comp['purl']}@{comp['version']}"
+
+        for occ in comp.get("evidence", {}).get("occurrences", []):
+            if isinstance(occ, dict) and isinstance(occ.get("location"), str):
+                if occ["location"].endswith("/requirements.txt") or occ["location"] == "requirements.txt":
+                    occ["location"] = "requirements.txt"
 
         fb = FALLBACK_META.get(norm_name)
         if fb:
@@ -115,7 +137,9 @@ def enrich_sbom(sbom: dict, constraints: dict[str, str]) -> dict:
 
         c_props = [
             p for p in comp.get("properties", [])
-            if isinstance(p, dict) and not p.get("name", "").startswith("remi:")
+            if isinstance(p, dict)
+            and not p.get("name", "").startswith("remi:")
+            and p.get("name") != "python_version"
         ]
         c_props.append({"name": "remi:source-manifest", "value": "requirements.txt"})
         c_props.append({"name": "remi:constraint", "value": constraints.get(norm_name, "*")})
@@ -127,8 +151,9 @@ def enrich_sbom(sbom: dict, constraints: dict[str, str]) -> dict:
 def main() -> None:
     OUT_SBOM.parent.mkdir(parents=True, exist_ok=True)
     constraints = parse_constraints(REQ_FILE)
+    pins = pinned_versions(REQ_FILE)
     sbom = run_sbom4python(REQ_FILE)
-    sbom = enrich_sbom(sbom, constraints)
+    sbom = enrich_sbom(sbom, constraints, pins)
     payload = json.dumps(sbom, indent=2, ensure_ascii=False) + "\n"
     OUT_SBOM.write_text(payload, encoding="utf-8")
     digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
