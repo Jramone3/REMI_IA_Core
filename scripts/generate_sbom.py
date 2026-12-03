@@ -49,6 +49,24 @@ FALLBACK_META = {
 
 
 
+def parse_constraints(req_file: Path) -> dict[str, str]:
+    constraints: dict[str, str] = {}
+    if not req_file.exists():
+        return constraints
+    for raw in req_file.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or line.startswith("-r"):
+            continue
+        line = line.split("#", 1)[0].strip()
+        m = re.match(r"^([A-Za-z0-9_.-]+)(?:\[[^\]]+\])?\s*(.*)$", line)
+        if m:
+            pkg = m.group(1).strip().lower()
+            spec = m.group(2).strip() or "*"
+            constraints[pkg] = spec
+    return constraints
+
+
+
 def existing_component_versions(sbom_path: Path) -> dict[str, str]:
     versions: dict[str, str] = {}
     if not sbom_path.exists():
