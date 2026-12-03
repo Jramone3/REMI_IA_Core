@@ -39,10 +39,10 @@ from pathlib import Path
 
 data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 assert data.get("bomFormat") == "CycloneDX", "Invalid bomFormat"
-assert data.get("specVersion") == "1.5", "Invalid specVersion"
+assert data.get("specVersion") == "1.7", "Invalid specVersion"
 components = data.get("components", [])
 assert len(components) >= 3, f"Unexpectedly low component count: {len(components)}"
-print(f"[OK] CycloneDX 1.5 SBOM valid ({len(components)} components indexed)")
+print(f"[OK] CycloneDX 1.7 SBOM valid ({len(components)} components indexed)")
 PY
 
 echo "=== ALL AIR-GAPPED SUPPLY-CHAIN CHECKS PASSED ==="

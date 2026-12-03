@@ -67,9 +67,10 @@ def run_sbom4python(req_file: Path) -> dict:
     with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tmp:
         tmp_path = Path(tmp.name)
     try:
-        cli = shutil.which("sbom4python") or str(Path.home() / ".local" / "bin" / "sbom4python")
-        cmd = [
-            cli,
+        cli = shutil.which("sbom4python")
+        cmd = (
+            [cli] if cli else [sys.executable, "-m", "sbom4python"]
+        ) + [
             "--sbom", "cyclonedx",
             "--format", "json",
             "-r", str(req_file),
