@@ -48,6 +48,24 @@ FALLBACK_META = {
 
 
 
+
+def existing_component_versions(sbom_path: Path) -> dict[str, str]:
+    versions: dict[str, str] = {}
+    if not sbom_path.exists():
+        return versions
+    try:
+        data = json.loads(sbom_path.read_text(encoding="utf-8"))
+    except Exception:
+        return versions
+    for comp in data.get("components", []):
+        if isinstance(comp, dict):
+            name = str(comp.get("name", "")).strip().lower()
+            ver = str(comp.get("version", "")).strip()
+            if name and ver:
+                versions[name] = ver
+    return versions
+
+
 def pinned_versions(path: Path) -> dict[str, str]:
     versions: dict[str, str] = {}
     if not path.exists():
@@ -62,44 +80,15 @@ def pinned_versions(path: Path) -> dict[str, str]:
     return versions
 
 
-def parse_constraints(path: Path) -> dict[str, str]:
-    constraints: dict[str, str] = {}
-    if not path.exists():
-        return constraints
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#") or line.startswith("-r"):
-            continue
-        match = re.match(r"^([A-Za-z0-9_.-]+)(?:\[[^\]]+\])?(.*)$", line)
-        if match:
-            name = match.group(1).lower()
-            spec = match.group(2).strip() or "*"
-            constraints[name] = spec
-    return constraints
-
-
-def run_sbom4python(req_file: Path) -> dict:
-    with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tmp:
-        tmp_path = Path(tmp.name)
-    try:
-        cli = shutil.which("sbom4python")
-        cmd = (
-            [cli] if cli else [sys.executable, "-m", "sbom4python"]
-        ) + [
-            "--sbom", "cyclonedx",
-            "--format", "json",
-            "-r", str(req_file),
-            "-o", str(tmp_path),
-        ]
-        subprocess.run(cmd, check=True)
-        return json.loads(tmp_path.read_text(encoding="utf-8"))
-    finally:
-        if tmp_path.exists():
-            tmp_path.unlink()
-
-
-def enrich_sbom(sbom: dict, constraints: dict[str, str], pins: dict[str, str] | None = None) -> dict:
+def enrich_sbom(
+    sbom: dict,
+    constraints: dict[str, str],
+    pins: dict[str, str] | None = None,
+    existing_vers: dict[str, str] | None = None,
+) -> dict:
     pins = pins or {}
+    existing_vers = existing_vers or {}
+
     sbom["bomFormat"] = "CycloneDX"
     sbom["specVersion"] = "1.7"
     sbom["$schema"] = "http://cyclonedx.org/schema/bom-1.7.schema.json"
@@ -112,15 +101,21 @@ def enrich_sbom(sbom: dict, constraints: dict[str, str], pins: dict[str, str] | 
     meta["properties"] = list(existing_props.values())
 
     for comp in sbom.get("components", []):
-        raw_name = comp.get("name", "")
+        if not isinstance(comp, dict):
+            continue
+        raw_name = str(comp.get("name", "")).strip()
         norm_name = raw_name.lower()
+
         if not comp.get("version") and raw_name:
             try:
                 comp["version"] = md.version(raw_name)
             except md.PackageNotFoundError:
                 if norm_name in pins:
                     comp["version"] = pins[norm_name]
-        if comp.get("version") and comp.get("purl") and "@" not in comp["purl"]:
+                elif norm_name in existing_vers:
+                    comp["version"] = existing_vers[norm_name]
+
+        if comp.get("version") and comp.get("purl") and "@" not in str(comp["purl"]):
             comp["purl"] = f"{comp['purl']}@{comp['version']}"
 
         for occ in comp.get("evidence", {}).get("occurrences", []):
@@ -138,7 +133,7 @@ def enrich_sbom(sbom: dict, constraints: dict[str, str], pins: dict[str, str] | 
         c_props = [
             p for p in comp.get("properties", [])
             if isinstance(p, dict)
-            and not p.get("name", "").startswith("remi:")
+            and not str(p.get("name", "")).startswith("remi:")
             and p.get("name") != "python_version"
         ]
         c_props.append({"name": "remi:source-manifest", "value": "requirements.txt"})
@@ -146,6 +141,7 @@ def enrich_sbom(sbom: dict, constraints: dict[str, str], pins: dict[str, str] | 
         comp["properties"] = c_props
 
     return sbom
+
 
 
 def main() -> None:
