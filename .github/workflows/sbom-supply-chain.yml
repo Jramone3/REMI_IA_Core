@@ -21,6 +21,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install SBOM generator dependencies
+        run: python -m pip install --upgrade pip && pip install sbom4python==0.12.6 lib4sbom==0.10.4
+
       - name: Verify deterministic SBOM generation
         run: |
           python3 scripts/generate_sbom.py
