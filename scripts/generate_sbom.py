@@ -66,6 +66,42 @@ def existing_component_versions(sbom_path: Path) -> dict[str, str]:
     return versions
 
 
+
+def existing_component_versions(sbom_path: Path) -> dict[str, str]:
+    versions: dict[str, str] = {}
+    if not sbom_path.exists():
+        return versions
+    try:
+        data = json.loads(sbom_path.read_text(encoding="utf-8"))
+    except Exception:
+        return versions
+    for comp in data.get("components", []):
+        if isinstance(comp, dict):
+            name = str(comp.get("name", "")).strip().lower()
+            ver = str(comp.get("version", "")).strip()
+            if name and ver:
+                versions[name] = ver
+    return versions
+
+
+
+def existing_component_versions(sbom_path: Path) -> dict[str, str]:
+    versions: dict[str, str] = {}
+    if not sbom_path.exists():
+        return versions
+    try:
+        data = json.loads(sbom_path.read_text(encoding="utf-8"))
+    except Exception:
+        return versions
+    for comp in data.get("components", []):
+        if isinstance(comp, dict):
+            name = str(comp.get("name", "")).strip().lower()
+            ver = str(comp.get("version", "")).strip()
+            if name and ver:
+                versions[name] = ver
+    return versions
+
+
 def pinned_versions(path: Path) -> dict[str, str]:
     versions: dict[str, str] = {}
     if not path.exists():
