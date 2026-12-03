@@ -203,7 +203,9 @@
           "value": ">=1.41.0"
         }
       ],
-      "version": "1.65.0",
+      "supplier": {
+        "name": "Streamlit Inc."
+      },
       "licenses": [
         {
           "license": {
@@ -212,9 +214,7 @@
           }
         }
       ],
-      "supplier": {
-        "name": "Streamlit Inc."
-      }
+      "version": "1.65.0"
     },
     {
       "type": "application",
@@ -275,6 +275,24 @@
       "type": "application",
       "bom-ref": "5-pymongo",
       "name": "pymongo",
+      "supplier": {
+        "name": "mongodb",
+        "contact": [
+          {
+            "email": "iteng@mongodb.com"
+          }
+        ]
+      },
+      "description": "PyMongo - the Official MongoDB Python driver",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0",
+            "acknowledgement": "concluded"
+          }
+        }
+      ],
       "externalReferences": [
         {
           "url": "https://pypi.org/project/pymongo/#files",
@@ -290,6 +308,7 @@
         ]
       },
       "purl": "pkg:pypi/pymongo@4.18.3",
+      "cpe": "cpe:2.3:a:mongodb:pymongo::*:*:*:*:*:*:*",
       "properties": [
         {
           "name": "language",
@@ -339,7 +358,9 @@
           "value": ">=7.16.0,<8"
         }
       ],
-      "version": "8.0.0",
+      "supplier": {
+        "name": "The Ethereum Foundation"
+      },
       "licenses": [
         {
           "license": {
@@ -348,9 +369,7 @@
           }
         }
       ],
-      "supplier": {
-        "name": "The Ethereum Foundation"
-      }
+      "version": "8.0.0"
     },
     {
       "type": "application",
@@ -440,7 +459,9 @@
           "value": ">=2.5.4"
         }
       ],
-      "version": "2.5.4",
+      "supplier": {
+        "name": "Pierre Nicolas Durette"
+      },
       "licenses": [
         {
           "license": {
@@ -449,9 +470,7 @@
           }
         }
       ],
-      "supplier": {
-        "name": "Pierre Nicolas Durette"
-      }
+      "version": "2.5.4"
     },
     {
       "type": "application",
