@@ -103,15 +103,24 @@ def enrich_sbom(
     constraints: dict[str, str],
     pins: dict[str, str] | None = None,
     existing_vers: dict[str, str] | None = None,
+    existing_sbom: dict | None = None,
 ) -> dict:
     pins = pins or {}
     existing_vers = existing_vers or {}
+    existing_sbom = existing_sbom or {}
 
     sbom["bomFormat"] = "CycloneDX"
     sbom["specVersion"] = "1.7"
     sbom["$schema"] = "http://cyclonedx.org/schema/bom-1.7.schema.json"
 
     meta = sbom.setdefault("metadata", {})
+    if existing_sbom.get("serialNumber") and not sbom.get("serialNumber"):
+        sbom["serialNumber"] = existing_sbom["serialNumber"]
+    elif existing_sbom.get("serialNumber"):
+        sbom["serialNumber"] = existing_sbom["serialNumber"]
+    ex_ts = existing_sbom.get("metadata", {}).get("timestamp")
+    if ex_ts:
+        meta["timestamp"] = ex_ts
     meta["component"] = META_COMPONENT
     existing_props = {p.get("name"): p for p in meta.get("properties", []) if isinstance(p, dict)}
     for prop in REMI_METADATA_PROPERTIES:
@@ -164,13 +173,22 @@ def enrich_sbom(
 
 
 
+def _resolve_sbom4python_cmd() -> list[str]:
+    for cand in (
+        shutil.which("sbom4python"),
+        str(Path(sys.executable).resolve().parent / "sbom4python"),
+        str(Path.home() / ".local" / "bin" / "sbom4python"),
+    ):
+        if cand and Path(cand).exists():
+            return [cand]
+    return [sys.executable, "-m", "sbom4python.cli"]
+
+
 def run_sbom4python(req_file: Path) -> dict:
     with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tmp:
         tmp_path = Path(tmp.name)
     try:
-        cli = shutil.which("sbom4python") or str(Path.home() / ".local" / "bin" / "sbom4python")
-        cmd = [
-            cli,
+        cmd = _resolve_sbom4python_cmd() + [
             "--sbom", "cyclonedx",
             "--format", "json",
             "-r", str(req_file),
@@ -186,11 +204,12 @@ def run_sbom4python(req_file: Path) -> dict:
 
 def main() -> None:
     OUT_SBOM.parent.mkdir(parents=True, exist_ok=True)
+    existing_sbom = json.loads(OUT_SBOM.read_text(encoding="utf-8")) if OUT_SBOM.exists() else {}
     existing_vers = existing_component_versions(OUT_SBOM)
     constraints = parse_constraints(REQ_FILE)
     pins = pinned_versions(REQ_FILE)
     sbom = run_sbom4python(REQ_FILE)
-    sbom = enrich_sbom(sbom, constraints, pins, existing_vers)
+    sbom = enrich_sbom(sbom, constraints, pins, existing_vers, existing_sbom)
     payload = json.dumps(sbom, indent=2, ensure_ascii=False) + "\n"
     OUT_SBOM.write_text(payload, encoding="utf-8")
     digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()

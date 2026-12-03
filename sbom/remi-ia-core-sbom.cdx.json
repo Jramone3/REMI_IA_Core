@@ -275,30 +275,7 @@
       "type": "application",
       "bom-ref": "5-pymongo",
       "name": "pymongo",
-      "supplier": {
-        "name": "mongodb",
-        "contact": [
-          {
-            "email": "iteng@mongodb.com"
-          }
-        ]
-      },
-      "description": "PyMongo - the Official MongoDB Python driver",
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0",
-            "url": "https://www.apache.org/licenses/LICENSE-2.0",
-            "acknowledgement": "concluded"
-          }
-        }
-      ],
       "externalReferences": [
-        {
-          "url": "https://www.mongodb.org",
-          "type": "website",
-          "comment": "Home page for project"
-        },
         {
           "url": "https://pypi.org/project/pymongo/#files",
           "type": "distribution",
@@ -313,7 +290,6 @@
         ]
       },
       "purl": "pkg:pypi/pymongo@4.18.3",
-      "cpe": "cpe:2.3:a:mongodb:pymongo::*:*:*:*:*:*:*",
       "properties": [
         {
           "name": "language",
