@@ -82,6 +82,10 @@ try:
     )
     from modules.orbital_gateway.starlink_engine import compile_starlink_matrix, fetch_starlink_constellation_telemetry
     from modules.orbital_gateway.abae_engine import compile_abae_matrix, fetch_abae_telemetry
+    from modules.orbital_gateway.vision_global_engine import (
+        compile_vision_global_matrix,
+        fetch_vision_global_telemetry,
+    )
     ORBITAL_GATEWAY_AVAILABLE = True
 except ImportError as exc:
     ORBITAL_GATEWAY_AVAILABLE = False
@@ -907,6 +911,18 @@ async def get_audio_file(filename: str):
     if AUDIO_TMP_DIR.resolve() not in target.parents or not target.is_file():
         raise HTTPException(status_code=404, detail="Audio file not found.")
     return FileResponse(str(target), media_type="audio/mpeg", filename=safe_name)
+
+
+@app.get("/api/vision_global")
+async def api_vision_global(min_magnitude: float = 4.5):
+    if not ORBITAL_GATEWAY_AVAILABLE or "fetch_vision_global_telemetry" not in globals():
+        return {
+            "status": "UNAVAILABLE",
+            "module": "Remi_IA_vision_global",
+            "orbital_gateway_available": ORBITAL_GATEWAY_AVAILABLE,
+            "error": ORBITAL_IMPORT_ERROR or "vision_global_engine not loaded",
+        }
+    return fetch_vision_global_telemetry(min_magnitude=min_magnitude)
 
 
 @app.get("/api/status_caza")
