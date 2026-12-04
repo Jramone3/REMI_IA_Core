@@ -16,7 +16,10 @@ import ollama
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-from gtts import gTTS
+try:
+    from gtts import gTTS
+except ImportError:
+    gTTS = None
 from datetime import timezone, timedelta
 
 # ==============================================================================
@@ -67,7 +70,13 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], 
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3001",
+        "http://localhost:8501",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -75,13 +84,28 @@ app.add_middleware(
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 LOG_PATH = os.path.expanduser("~/") + "REMI_CORE/bunker/REMI/ARCHIVOS_PERSONALES_RAMON/Proyecto_Remi_IA_App/REMI_CHATS/remi_output.log"
-VEGA_SCRIPT_PATH = "/home/ramon/REMI_CORE/bunker/VOZ_REMI/vega.py"
+VEGA_SCRIPT_PATH = os.path.expanduser("~/REMI_CORE/bunker/VOZ_REMI/vega.py")
+
+ALLOWED_DIAG_PREFIXES = (
+    "uptime",
+    "df -h",
+    "free -h",
+    "ps aux",
+    "ss -tulnp",
+)
+
 
 def bunker_shell(cmd):
+    if os.getenv("REMI_ENABLE_SHELL_EXEC", "false").lower() != "true":
+        return "SHELL_EXEC_BLOCKED: Disabled by security policy (set REMI_ENABLE_SHELL_EXEC=true to allow)."
+    clean_cmd = (cmd or "").strip()
+    if not clean_cmd or not any(clean_cmd == p or clean_cmd.startswith(p + " ") for p in ALLOWED_DIAG_PREFIXES):
+        return f"SHELL_EXEC_REJECTED: Command not in safe diagnostic allowlist: {clean_cmd}"
     try:
-        proc = subprocess.Popen(["/bin/bash", "-c", cmd], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        stdout, stderr = proc.communicate(timeout=30)
-        return stdout if stdout else stderr
+        import shlex
+        args = shlex.split(clean_cmd)
+        proc = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=15, check=False)
+        return proc.stdout if proc.stdout else proc.stderr
     except Exception as e:
         return f"SYSTEM_EXECUTION_ERROR: {str(e)}"
 
@@ -89,7 +113,7 @@ def consultar_remi(prompt_usuario: str, system_prompt: str):
     """Inference execution engine using rigorous technical English taxonomy and Ollama client."""
     try:
         response = ollama.chat(
-            model='qwen2.5:3b',
+            model='remi:3b',
             keep_alive=-1,  # Locks instance in RAM for zero-latency execution
             options={
                 'temperature': 0.4,
@@ -171,7 +195,7 @@ def get_system_status():
 async def get_status_caza():
     return {
         "t1": {"status": "ONLINE", "log": "Local bunker telemetry active...", "color": "#64ffda"},
-        "t2": {"status": "LOCAL_LLM_ACTIVE", "log": "qwen2.5:3b Active (Environmental Context Enabled)", "color": "#64ffda"},
+        "t2": {"status": "LOCAL_LLM_ACTIVE", "log": "remi:3b Active (Environmental Context Enabled)", "color": "#64ffda"},
         "t3": {"status": "LIVE", "log": "Sovereign Node & Vega TTS Operational", "color": "#f2a900"},
         "t4": {"status": "NEURAL_GRAPH_ONDEMAND" if neural_graph_available else "OFFLINE", "log": "Neural Graph 119k (sda7 - Standby Mode)", "color": "#64ffda"}
     }
@@ -248,6 +272,43 @@ def get_orbital_summary_text():
 # CHAT & INFERENCE ENDPOINT
 # ==============================================================================
 
+
+# [REMI OFFICIAL TTS AUDIO HOOK - UNIFIED & FULL TEXT]
+import threading
+import subprocess
+def speak_remi_audio(text):
+    def _run():
+        try:
+            if not text or len(text.strip()) < 3:
+                return
+            clean_text = re.sub(r'```.*?```', ' bloque de código omitido. ', text, flags=re.DOTALL)
+            clean_text = clean_text.replace("ramon-desktop", "ramón desktop")
+            clean_text = re.sub(r'[*#`>_~\[\]()|/\]', ' ', clean_text)
+            clean_text = re.sub(r'\n+', '. ', clean_text)
+            clean_text = re.sub(r'\s+', ' ', clean_text).strip()
+
+            if gTTS is None:
+                return
+            mp3_file = "/tmp/remi_voz_auto.mp3"
+            tts = gTTS(text=clean_text, lang='es', slow=False)
+            tts.save(mp3_file)
+            
+            uid = str(os.getuid())
+            env = os.environ.copy()
+            env["XDG_RUNTIME_DIR"] = f"/run/user/{uid}"
+            env["PULSE_SERVER"] = f"unix:/run/user/{uid}/pulse/native"
+
+            subprocess.run(
+                ["mpg123", "-q", mp3_file],
+                env=env,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL
+            )
+        except Exception as e:
+            print("[!] Error en REMI TTS Hook:", e)
+    threading.Thread(target=_run, daemon=True).start()
+
+
 @app.post("/api/remi")
 async def remi_endpoint(request: Request):
     response_text = ""
@@ -304,7 +365,7 @@ async def remi_endpoint(request: Request):
         
         try:
             response_text = consultar_remi(user_input, system_prompt)
-            response_origin = f"qwen2.5:3b{graph_origin}"
+            response_origin = f"remi:3b{graph_origin}"
         except Exception as local_ex:
             print(f"⚠️ Local Ollama exception: {local_ex}")
             if GEMINI_API_KEY:
