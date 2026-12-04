@@ -1,0 +1,96 @@
+{
+  "catalog_version": "2026.12",
+  "authority": "NIST PQC Standards (FIPS 203 / FIPS 204 / FIPS 205)",
+  "algorithms": [
+    {
+      "id": "ML-KEM-512",
+      "standard": "FIPS 203",
+      "family": "ML-KEM",
+      "role": "key_encapsulation",
+      "security_category": 1,
+      "status": "STANDBY",
+      "gateway_target": "gateway_session_kem",
+      "notes": "Disponible en catalogo para perfiles ligeros de intercambio de claves."
+    },
+    {
+      "id": "ML-KEM-768",
+      "standard": "FIPS 203",
+      "family": "ML-KEM",
+      "role": "key_encapsulation",
+      "security_category": 3,
+      "status": "ACTIVE",
+      "gateway_target": "pqc_bunker.generate_kem_keypair",
+      "notes": "Activo en core/pqc_bunker.py para encapsulamiento de secretos."
+    },
+    {
+      "id": "ML-KEM-1024",
+      "standard": "FIPS 203",
+      "family": "ML-KEM",
+      "role": "key_encapsulation",
+      "security_category": 5,
+      "status": "STANDBY",
+      "gateway_target": "gateway_high_security_kem",
+      "notes": "En espera para enlaces o pasarelas de maxima categoria de seguridad."
+    },
+    {
+      "id": "ML-DSA-44",
+      "standard": "FIPS 204",
+      "family": "ML-DSA",
+      "role": "digital_signature",
+      "security_category": 2,
+      "status": "STANDBY",
+      "gateway_target": "gateway_compact_signing",
+      "notes": "En espera para firmas compactas en nodos o pasarelas con ancho de banda acotado."
+    },
+    {
+      "id": "ML-DSA-65",
+      "standard": "FIPS 204",
+      "family": "ML-DSA",
+      "role": "digital_signature",
+      "security_category": 3,
+      "status": "ACTIVE",
+      "gateway_target": "pqc_bunker.sign_file / verify_file",
+      "notes": "Activo en core/pqc_bunker.py para firma y verificacion offline de SBOM/artefactos."
+    },
+    {
+      "id": "ML-DSA-87",
+      "standard": "FIPS 204",
+      "family": "ML-DSA",
+      "role": "digital_signature",
+      "security_category": 5,
+      "status": "STANDBY",
+      "gateway_target": "gateway_root_signing",
+      "notes": "En espera para firmas de raiz o releases de alta criticidad."
+    },
+    {
+      "id": "SLH-DSA-SHA2-128s",
+      "standard": "FIPS 205",
+      "family": "SLH-DSA",
+      "role": "digital_signature",
+      "security_category": 1,
+      "status": "STANDBY",
+      "gateway_target": "gateway_hash_fallback_signing",
+      "notes": "Firma basada en hash sin estado (respaldo conservador de largo plazo)."
+    },
+    {
+      "id": "SLH-DSA-SHA2-192s",
+      "standard": "FIPS 205",
+      "family": "SLH-DSA",
+      "role": "digital_signature",
+      "security_category": 3,
+      "status": "STANDBY",
+      "gateway_target": "gateway_hash_fallback_signing",
+      "notes": "En espera para respaldo de firma hash-based de categoria 3."
+    },
+    {
+      "id": "SLH-DSA-SHA2-256s",
+      "standard": "FIPS 205",
+      "family": "SLH-DSA",
+      "role": "digital_signature",
+      "security_category": 5,
+      "status": "STANDBY",
+      "gateway_target": "gateway_hash_fallback_signing",
+      "notes": "En espera para respaldo de firma hash-based de maxima categoria."
+    }
+  ]
+}

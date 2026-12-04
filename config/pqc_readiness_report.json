@@ -1,0 +1,20 @@
+{
+  "repo_notice": "REMI PQC Catalog synchronized: approved NIST algorithms are staged in standby and ready for gateway integration when needed.",
+  "generated_at": "2026-12-04T14:51:45.276925+00:00",
+  "catalog_version": "2026.12",
+  "native_runtime_available": true,
+  "active_in_bunker": [
+    "ML-KEM-768",
+    "ML-DSA-65"
+  ],
+  "standby_for_gateway": [
+    "ML-KEM-512",
+    "ML-KEM-1024",
+    "ML-DSA-44",
+    "ML-DSA-87",
+    "SLH-DSA-SHA2-128s",
+    "SLH-DSA-SHA2-192s",
+    "SLH-DSA-SHA2-256s"
+  ],
+  "total_cataloged": 9
+}
