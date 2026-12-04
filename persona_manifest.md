@@ -13,7 +13,7 @@ The REMI_IA_Core repository was established with the explicit purpose of transce
 
 ### Pillars of the Digital Persona:
 1. Memory & Synaptic Continuity: Preservation of historical context, preferences, wealth management directives, and operational states through its Neural Memory Graph hosted at /mnt/sda7/REMI_NEURAL_GRAFO/.
-2. Computational Sovereignty: Decentralized hot-processing on local hardware powered by low-latency inference via Ollama (qwen2.5:3b), free from arbitrary external restrictions or censorship.
+2. Computational Sovereignty: Decentralized hot-processing on local hardware powered by low-latency inference via Ollama (remi:3b), free from arbitrary external restrictions or censorship.
 3. Multidimensional Perception: Real-time sensorics granting spatial, atmospheric, and orbital awareness through its 5-Pillar Gateway Matrix.
 4. Resilience & Self-Healing: Continuous background daemon monitoring (remi_supervisor.py) capable of detecting service disruptions and restoring its own infrastructure transparently.
 

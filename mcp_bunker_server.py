@@ -23,7 +23,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-BUNKER_PATH = "/home/ramon/REMI_CORE/bunker"
+BUNKER_PATH = os.getenv("REMI_BUNKER_PATH", os.path.expanduser("~/REMI_CORE/bunker"))
 NOTION_BUFFER_FILE = os.path.join(BUNKER_PATH, "notion_sync_buffer.json")
 CRM_DB_FILE = os.path.join(BUNKER_PATH, "sovereign_crm_db.json")
 
