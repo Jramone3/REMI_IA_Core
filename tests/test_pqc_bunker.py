@@ -1,7 +1,20 @@
 """Unit tests for REMI Post-Quantum Cryptography (PQC) Bunker."""
 
 from pathlib import Path
+import pytest
 from core import pqc_bunker
+
+pytestmark = pytest.mark.skipif(
+    not pqc_bunker.pqc_status()["available"],
+    reason="Native ML-DSA / ML-KEM support not available in this environment",
+)
+
+
+def test_pqc_status_shape():
+    status = pqc_bunker.pqc_status()
+    assert status["available"] is True
+    assert status["signature_alg"] == "ML-DSA-65 (FIPS 204)"
+    assert status["kem_alg"] == "ML-KEM-768 (FIPS 203)"
 
 
 def test_mldsa65_sign_and_verify_bytes():

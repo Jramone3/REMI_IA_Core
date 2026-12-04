@@ -9,13 +9,15 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, Tuple
 
-from cryptography.exceptions import InvalidSignature
-
 try:
+    from cryptography.exceptions import InvalidSignature as _CryptoInvalidSignature
     from cryptography.hazmat.primitives.asymmetric import mldsa, mlkem
     PQC_AVAILABLE = True
     _PQC_IMPORT_ERROR: Exception | None = None
 except ImportError as exc:  # pragma: no cover
+    class _CryptoInvalidSignature(Exception):
+        """Fallback exception when cryptography is not installed."""
+
     mldsa = None  # type: ignore[assignment]
     mlkem = None  # type: ignore[assignment]
     PQC_AVAILABLE = False
@@ -25,7 +27,7 @@ except ImportError as exc:  # pragma: no cover
 def _require_pqc() -> None:
     if not PQC_AVAILABLE:
         raise RuntimeError(
-            "Native ML-DSA / ML-KEM support is unavailable in this cryptography build."
+            "Native ML-DSA / ML-KEM support is unavailable in this environment."
         ) from _PQC_IMPORT_ERROR
 
 
@@ -87,7 +89,7 @@ def verify_bytes(public_key: Any, payload: bytes, signature: bytes) -> bool:
     try:
         public_key.verify(bytes(signature), bytes(payload))
         return True
-    except InvalidSignature:
+    except _CryptoInvalidSignature:
         return False
 
 
