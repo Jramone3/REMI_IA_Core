@@ -46,3 +46,21 @@ print(f"[OK] CycloneDX 1.7 SBOM valid ({len(components)} components indexed)")
 PY
 
 echo "=== ALL AIR-GAPPED SUPPLY-CHAIN CHECKS PASSED ==="
+
+PQC_PUB_KEY="$ROOT_DIR/REMI_BUNKER_PQC_PUBLIC_KEY.bin"
+SBOM_PQC_SIG="${SBOM_FILE}.mldsa65.sig"
+
+if [[ -s "$PQC_PUB_KEY" && -s "$SBOM_PQC_SIG" ]]; then
+  PYTHONPATH="$ROOT_DIR" python3 - "$PQC_PUB_KEY" "$SBOM_FILE" "$SBOM_PQC_SIG" << 'PY'
+import sys
+from pathlib import Path
+from core import pqc_bunker
+
+pub = pqc_bunker.load_verifying_key(Path(sys.argv[1]).read_bytes())
+ok = pqc_bunker.verify_file(pub, Path(sys.argv[2]), Path(sys.argv[3]))
+assert ok, "ML-DSA-65 signature verification failed for SBOM"
+print("[OK] Detached ML-DSA-65 (FIPS 204) signature verified for SBOM")
+PY
+else
+  echo "[INFO] Optional ML-DSA-65 SBOM signature not present yet; skipping PQC file check."
+fi
