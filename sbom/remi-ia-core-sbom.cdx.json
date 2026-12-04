@@ -1,0 +1,546 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:58069621-f090-4134-b62b-961c8643813e",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-03T13:00:32Z",
+    "lifecycles": [
+      {
+        "phase": "pre-build"
+      }
+    ],
+    "tools": {
+      "components": [
+        {
+          "name": "sbom4python",
+          "version": "0.12.6",
+          "type": "application"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "remi-ia-core@1.0.0",
+      "name": "remi-ia-core",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/Jramone3/REMI_IA_Core@v1.0.0"
+    },
+    "distributionConstraints": {
+      "tlp": "CLEAR"
+    },
+    "properties": [
+      {
+        "name": "nlnet:grant-application",
+        "value": "2026-11-0db (CodeSupply_Fund)"
+      },
+      {
+        "name": "security:gpg-key-id",
+        "value": "7A477C199278F7F9"
+      },
+      {
+        "name": "security:gpg-fingerprint",
+        "value": "8A361E6E1ACA4077898B9B5A7A477C199278F7F9"
+      },
+      {
+        "name": "architecture:mode",
+        "value": "sovereign-local-first-airgapped"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "application",
+      "bom-ref": "1-fastapi",
+      "name": "fastapi",
+      "supplier": {
+        "name": "FastAPI"
+      },
+      "description": "FastAPI framework, high performance, easy to learn, fast to code, ready for production",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "url": "https://opensource.org/license/mit/",
+            "acknowledgement": "concluded"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "url": "https://github.com/fastapi/fastapi",
+          "type": "website",
+          "comment": "Home page for project"
+        },
+        {
+          "url": "https://pypi.org/project/fastapi/#files",
+          "type": "distribution",
+          "comment": "Download location for component"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "requirements.txt"
+          }
+        ]
+      },
+      "purl": "pkg:pypi/fastapi@0.162.5",
+      "cpe": "cpe:2.3:a:fastapi:fastapi::*:*:*:*:*:*:*",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "remi:source-manifest",
+          "value": "requirements.txt"
+        },
+        {
+          "name": "remi:constraint",
+          "value": ">=0.115.6"
+        }
+      ],
+      "version": "0.162.5"
+    },
+    {
+      "type": "application",
+      "bom-ref": "2-uvicorn",
+      "name": "uvicorn",
+      "supplier": {
+        "name": "Marcelo Trylesinski",
+        "contact": [
+          {
+            "email": "marcelotryle@gmail.com"
+          }
+        ]
+      },
+      "description": "The lightning-fast ASGI server.",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause",
+            "url": "https://opensource.org/licenses/BSD-3-Clause",
+            "acknowledgement": "concluded"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "url": "https://uvicorn.dev/",
+          "type": "website",
+          "comment": "Home page for project"
+        },
+        {
+          "url": "https://pypi.org/project/uvicorn/#files",
+          "type": "distribution",
+          "comment": "Download location for component"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "requirements.txt"
+          }
+        ]
+      },
+      "purl": "pkg:pypi/uvicorn@0.54.0",
+      "cpe": "cpe:2.3:a:marcelo_trylesinski:uvicorn::*:*:*:*:*:*:*",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "remi:source-manifest",
+          "value": "requirements.txt"
+        },
+        {
+          "name": "remi:constraint",
+          "value": ">=0.29.0"
+        }
+      ],
+      "version": "0.54.0"
+    },
+    {
+      "type": "application",
+      "bom-ref": "3-streamlit",
+      "name": "streamlit",
+      "externalReferences": [
+        {
+          "url": "https://pypi.org/project/streamlit/#files",
+          "type": "distribution",
+          "comment": "Download location for component"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "requirements.txt"
+          }
+        ]
+      },
+      "purl": "pkg:pypi/streamlit@1.65.0",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "remi:source-manifest",
+          "value": "requirements.txt"
+        },
+        {
+          "name": "remi:constraint",
+          "value": ">=1.41.0"
+        }
+      ],
+      "supplier": {
+        "name": "Streamlit Inc."
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "version": "1.65.0"
+    },
+    {
+      "type": "application",
+      "bom-ref": "4-python-dotenv",
+      "name": "python-dotenv",
+      "supplier": {
+        "name": "Saurabh Kumar"
+      },
+      "description": "Read key-value pairs from a .env file and set them as environment variables",
+      "hashes": [
+        {
+          "alg": "SHA-1",
+          "content": "a565c2cc41599c48eabc6b7b7f5b826d43c5a6d7"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause",
+            "url": "https://opensource.org/licenses/BSD-3-Clause",
+            "acknowledgement": "concluded"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "url": "https://pypi.org/project/python-dotenv/#files",
+          "type": "distribution",
+          "comment": "Download location for component"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "requirements.txt"
+          }
+        ]
+      },
+      "purl": "pkg:pypi/python-dotenv@1.2.4",
+      "cpe": "cpe:2.3:a:saurabh_kumar:python-dotenv::*:*:*:*:*:*:*",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "remi:source-manifest",
+          "value": "requirements.txt"
+        },
+        {
+          "name": "remi:constraint",
+          "value": ">=1.0.1"
+        }
+      ],
+      "version": "1.2.4"
+    },
+    {
+      "type": "application",
+      "bom-ref": "5-pymongo",
+      "name": "pymongo",
+      "supplier": {
+        "name": "mongodb",
+        "contact": [
+          {
+            "email": "iteng@mongodb.com"
+          }
+        ]
+      },
+      "description": "PyMongo - the Official MongoDB Python driver",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0",
+            "acknowledgement": "concluded"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "url": "https://pypi.org/project/pymongo/#files",
+          "type": "distribution",
+          "comment": "Download location for component"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "requirements.txt"
+          }
+        ]
+      },
+      "purl": "pkg:pypi/pymongo@4.18.3",
+      "cpe": "cpe:2.3:a:mongodb:pymongo::*:*:*:*:*:*:*",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "remi:source-manifest",
+          "value": "requirements.txt"
+        },
+        {
+          "name": "remi:constraint",
+          "value": ">=4.11.0"
+        }
+      ],
+      "version": "4.18.3"
+    },
+    {
+      "type": "application",
+      "bom-ref": "6-web3",
+      "name": "web3",
+      "externalReferences": [
+        {
+          "url": "https://pypi.org/project/web3/#files",
+          "type": "distribution",
+          "comment": "Download location for component"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "requirements.txt"
+          }
+        ]
+      },
+      "purl": "pkg:pypi/web3@8.0.0",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "remi:source-manifest",
+          "value": "requirements.txt"
+        },
+        {
+          "name": "remi:constraint",
+          "value": ">=7.16.0,<8"
+        }
+      ],
+      "supplier": {
+        "name": "The Ethereum Foundation"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "version": "8.0.0"
+    },
+    {
+      "type": "application",
+      "bom-ref": "7-requests",
+      "name": "requests",
+      "supplier": {
+        "name": "Python Software Foundation"
+      },
+      "description": "Python HTTP for Humans.",
+      "hashes": [
+        {
+          "alg": "SHA-1",
+          "content": "6e83187b8feb273ed4c6cdab5efd8d54901dfab3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0",
+            "acknowledgement": "concluded"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "url": "https://pypi.org/project/requests/#files",
+          "type": "distribution",
+          "comment": "Download location for component"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "requirements.txt"
+          }
+        ]
+      },
+      "purl": "pkg:pypi/requests@2.34.2",
+      "cpe": "cpe:2.3:a:python_software_foundation:requests::*:*:*:*:*:*:*",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "remi:source-manifest",
+          "value": "requirements.txt"
+        },
+        {
+          "name": "remi:constraint",
+          "value": ">=2.32.3"
+        }
+      ],
+      "version": "2.34.2"
+    },
+    {
+      "type": "application",
+      "bom-ref": "8-gTTS",
+      "name": "gTTS",
+      "externalReferences": [
+        {
+          "url": "https://pypi.org/project/gTTS/#files",
+          "type": "distribution",
+          "comment": "Download location for component"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "requirements.txt"
+          }
+        ]
+      },
+      "purl": "pkg:pypi/gTTS@2.5.4",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "remi:source-manifest",
+          "value": "requirements.txt"
+        },
+        {
+          "name": "remi:constraint",
+          "value": ">=2.5.4"
+        }
+      ],
+      "supplier": {
+        "name": "Pierre Nicolas Durette"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "version": "2.5.4"
+    },
+    {
+      "type": "application",
+      "bom-ref": "9-ollama",
+      "name": "ollama",
+      "supplier": {
+        "name": "Ollama",
+        "contact": [
+          {
+            "email": "hello@ollama.com"
+          }
+        ]
+      },
+      "description": "The official Python client for Ollama.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "url": "https://opensource.org/license/mit/",
+            "acknowledgement": "concluded"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "url": "https://pypi.org/project/ollama/#files",
+          "type": "distribution",
+          "comment": "Download location for component"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "requirements.txt"
+          }
+        ]
+      },
+      "purl": "pkg:pypi/ollama@0.6.4",
+      "cpe": "cpe:2.3:a:ollama:ollama::*:*:*:*:*:*:*",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "remi:source-manifest",
+          "value": "requirements.txt"
+        },
+        {
+          "name": "remi:constraint",
+          "value": ">=0.6.1"
+        }
+      ],
+      "version": "0.6.4"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "CDXRef-DOCUMENT",
+      "dependsOn": [
+        "1-fastapi",
+        "2-uvicorn",
+        "3-streamlit",
+        "4-python-dotenv",
+        "5-pymongo",
+        "6-web3",
+        "7-requests",
+        "8-gTTS",
+        "9-ollama"
+      ]
+    }
+  ]
+}
