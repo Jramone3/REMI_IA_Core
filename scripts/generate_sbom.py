@@ -40,7 +40,7 @@ FALLBACK_META = {
     "motor": {"license": "Apache-2.0", "supplier": "MongoDB, Inc."},
     "pygithub": {"license": "LGPL-3.0-or-later", "supplier": "PyGithub contributors"},
     "pyjwt": {"license": "MIT", "supplier": "José Padilla"},
-    "streamlit": {"license": "Apache-2.0", "supplier": "Streamlit Inc."},
+    "streamlit": {"license": "Apache-2.0", "supplier": "Streamlit Inc.", "force": True},
     "stripe": {"license": "MIT", "supplier": "Stripe, Inc."},
     "twilio": {"license": "MIT", "supplier": "Twilio"},
     "web3": {"license": "MIT", "supplier": "The Ethereum Foundation"},
@@ -124,6 +124,25 @@ def _merge_existing_component_metadata(sbom: dict, existing_sbom: dict) -> None:
 
 
 
+
+def _reorder_like(item, ref):
+    if isinstance(item, list) and isinstance(ref, list):
+        return [
+            _reorder_like(elem, ref[idx] if idx < len(ref) else None)
+            for idx, elem in enumerate(item)
+        ]
+    if not isinstance(item, dict) or not isinstance(ref, dict):
+        return item
+    ordered: dict = {}
+    for k in ref.keys():
+        if k in item:
+            ordered[k] = _reorder_like(item[k], ref.get(k))
+    for k, v in item.items():
+        if k not in ordered:
+            ordered[k] = v
+    return ordered
+
+
 def enrich_sbom(
     sbom: dict,
     constraints: dict[str, str],
@@ -181,10 +200,18 @@ def enrich_sbom(
 
         fb = FALLBACK_META.get(norm_name)
         if fb:
-            if not comp.get("licenses"):
+            if fb.get("force") or not comp.get("licenses"):
                 comp["licenses"] = [{"license": {"id": fb["license"], "acknowledgement": "declared"}}]
-            if not comp.get("supplier"):
+            if fb.get("force") or not comp.get("supplier"):
                 comp["supplier"] = {"name": fb["supplier"]}
+            if fb.get("force"):
+                comp.pop("description", None)
+                comp.pop("cpe", None)
+                if isinstance(comp.get("externalReferences"), list):
+                    comp["externalReferences"] = [
+                        r for r in comp["externalReferences"]
+                        if isinstance(r, dict) and r.get("type") != "website"
+                    ]
 
         c_props = [
             p for p in comp.get("properties", [])
@@ -195,6 +222,24 @@ def enrich_sbom(
         c_props.append({"name": "remi:source-manifest", "value": "requirements.txt"})
         c_props.append({"name": "remi:constraint", "value": constraints.get(norm_name, "*")})
         comp["properties"] = c_props
+
+    existing_comps_by_name = {
+        str(c.get("name", "")).strip().lower(): c
+        for c in (existing_sbom.get("components") or [])
+        if isinstance(c, dict) and c.get("name")
+    }
+    if isinstance(sbom.get("components"), list):
+        sbom["components"] = [
+            _reorder_like(
+                c,
+                existing_comps_by_name.get(str(c.get("name", "")).strip().lower()),
+            )
+            if isinstance(c, dict)
+            else c
+            for c in sbom["components"]
+        ]
+    if isinstance(existing_sbom, dict) and existing_sbom:
+        sbom = _reorder_like(sbom, existing_sbom)
 
     return sbom
 
