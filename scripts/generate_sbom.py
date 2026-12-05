@@ -179,19 +179,18 @@ def enrich_sbom(
         raw_name = str(comp.get("name", "")).strip()
         norm_name = raw_name.lower()
 
-        if not comp.get("version") and raw_name:
+        if norm_name in existing_vers:
+            comp["version"] = existing_vers[norm_name]
+        elif not comp.get("version") and raw_name:
             try:
                 comp["version"] = md.version(raw_name)
             except md.PackageNotFoundError:
                 if norm_name in pins:
                     comp["version"] = pins[norm_name]
-                elif norm_name in existing_vers:
-                    comp["version"] = existing_vers[norm_name]
-                elif norm_name in existing_vers:
-                    comp["version"] = existing_vers[norm_name]
 
-        if comp.get("version") and comp.get("purl") and "@" not in str(comp["purl"]):
-            comp["purl"] = f"{comp['purl']}@{comp['version']}"
+        if comp.get("version") and comp.get("purl"):
+            base_purl = str(comp["purl"]).split("@", 1)[0]
+            comp["purl"] = f"{base_purl}@{comp['version']}"
 
         for occ in comp.get("evidence", {}).get("occurrences", []):
             if isinstance(occ, dict) and isinstance(occ.get("location"), str):
