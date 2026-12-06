@@ -64,14 +64,6 @@ PYTHONPATH=. pytest -q
 ```
 ---
 
-## Licencia y Contribución
-
-Este repositorio incluye su archivo LICENSE en la raíz. Para proponer cambios, abre una rama corta desde main, ejecuta PYTHONPATH=. pytest -q para verificar las pruebas y envía un pull request.
-
-Arquitecto y mantenedor: Jramonrivasg (Jramone3) · Nodo: ramon-desktop (Aragua, Venezuela).
-
-
-
 ## Criptografía Post-Cuántica (PQC Bunker)
 
 El módulo `core/pqc_bunker.py` incorpora soporte *offline* y *air-gapped* basado en estándares NIST:
@@ -79,3 +71,11 @@ El módulo `core/pqc_bunker.py` incorpora soporte *offline* y *air-gapped* basad
 - **Firma y verificación de artefactos/SBOM:** **ML-DSA-65 (FIPS 204)** mediante `sign_file`, `verify_file`, `sign_bytes` y `verify_bytes`.
 - **Encapsulamiento de claves:** **ML-KEM-768 (FIPS 203)** mediante `generate_kem_keypair`, `encapsulate_secret` y `decapsulate_secret`.
 - **Firma híbrida del SBOM:** Complementa la firma GPG existente (`sbom/remi-ia-core-sbom.cdx.json.asc`) con `sbom/remi-ia-core-sbom.cdx.json.mldsa65.sig` y la clave pública `REMI_BUNKER_PQC_PUBLIC_KEY.bin`, verificables mediante `./scripts/verify_airgapped_bundle.sh`. La semilla privada se mantiene fuera del repositorio en `~/remi-pqc-keys/mldsa65.seed`.
+
+---
+
+## Licencia y Contribución
+
+Este repositorio incluye su archivo LICENSE en la raíz. Para proponer cambios, abre una rama corta desde main, ejecuta PYTHONPATH=. pytest -q para verificar las pruebas y envía un pull request.
+
+Arquitecto y mantenedor: Jramonrivasg (Jramone3) · Nodo: ramon-desktop (Aragua, Venezuela).
