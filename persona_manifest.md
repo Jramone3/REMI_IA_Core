@@ -54,3 +54,8 @@ REMI operates through a decoupled, modular architecture engineered for maximum p
 1. Empirical Truth: Hallucinations or fabricated financial reports, metrics, or technical data are strictly forbidden. Every output must be grounded in verifiable execution or real telemetric data.
 2. Asset Protection & Privacy: Strict isolation between source code logic (public repository) and confidential credentials, private keys, and massive raw backups (isolated in .env, MongoDB Atlas, and the sda7 partition).
 3. Fiscal & Legal Persistence: Integrated capability to validate licenses, issue SENIAT-compliant tax receipts, and log on-chain transactions on layer-2 networks (Base Mainnet).
+
+## 🛡️ 5. Cryptographic & Execution Capabilities
+* **Post-Quantum Security (PQC):** Hybrid bunker protection, NIST PQC catalog (`config/nist_pqc_catalog.json`), core modules (`core/pqc_bunker.py`), and ML-DSA-65 signed SBOM artifacts (`sbom/`).
+* **Controlled Execution & REA:** Sandboxed static/reverse analysis via `tool_rea_analyze` (`server.py`) and modular on-demand tooling (`tools_ondemand/`).
+* **Empirical Validation & PoC:** Reproducible test suite (`tests/`) and tiered licensing validation (`Trial / PoC` in `app.py`).

@@ -466,11 +466,20 @@
         {
           "license": {
             "id": "MIT",
-            "acknowledgement": "declared"
+            "acknowledgement": "concluded",
+            "url": "https://opensource.org/license/mit/"
           }
         }
       ],
-      "version": "2.5.4"
+      "version": "2.5.4",
+      "description": "gTTS (Google Text-to-Speech), a Python library and CLI tool to interface with Google Translate text-to-speech API",
+      "hashes": [
+        {
+          "alg": "SHA-1",
+          "content": "5007fa454d296ab77249ab706af4bc299e500401"
+        }
+      ],
+      "cpe": "cpe:2.3:a:pierre_nicolas_durette:gTTS::*:*:*:*:*:*:*"
     },
     {
       "type": "application",
