@@ -168,7 +168,13 @@
           "value": ">=0.29.0"
         }
       ],
-      "version": "0.54.0"
+      "version": "0.54.0",
+      "hashes": [
+        {
+          "alg": "SHA-1",
+          "content": "f2f65902f0b8780bb9e404fb1998a47bc47c64c8"
+        }
+      ]
     },
     {
       "type": "application",
@@ -473,12 +479,6 @@
       ],
       "version": "2.5.4",
       "description": "gTTS (Google Text-to-Speech), a Python library and CLI tool to interface with Google Translate text-to-speech API",
-      "hashes": [
-        {
-          "alg": "SHA-1",
-          "content": "5007fa454d296ab77249ab706af4bc299e500401"
-        }
-      ],
       "cpe": "cpe:2.3:a:pierre_nicolas_durette:gTTS::*:*:*:*:*:*:*"
     },
     {

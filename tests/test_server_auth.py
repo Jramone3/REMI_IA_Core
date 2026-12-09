@@ -17,7 +17,11 @@ def test_health_and_optional_api_key(monkeypatch):
     r_denied = client.post("/api/remi", json={"message": "hola"})
     assert r_denied.status_code == 401
 
-    monkeypatch.setattr(server, "consultar_remi", lambda msg, prompt: ("ok", "mock-engine"))
+    monkeypatch.setattr(
+        server,
+        "consultar_remi",
+        lambda msg, prompt, mode="": ("ok", "mock-engine"),
+    )
     r_ok = client.post(
         "/api/remi",
         json={"message": "hola"},
