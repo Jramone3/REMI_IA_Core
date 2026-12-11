@@ -1131,7 +1131,7 @@ def _build_runtime_system_prompt(system_prompt: str, prompt_usuario: str = "", m
 - Cuando reportes noticias en otro idioma (por ejemplo inglés), conserva el título original exacto y agrega un resumen breve en español.
 - No traduzcas nombres propios ni títulos técnicos de forma que alteren su referencia original.
 """
-    return pro_base + clock_note
+    return pro_base + clock_note + _news_rule
 
 
 def consultar_remi(prompt_usuario: str, system_prompt: str, mode: str = ""):
