@@ -67,6 +67,14 @@ try:
 except ImportError:
     cargar_corpus_maestro = None
 
+try:
+    from core.geo_provider import SystemGeoProvider
+    geo_provider = SystemGeoProvider(timeout_s=1.5)
+    geo_provider_available = True
+except ImportError:
+    geo_provider = None
+    geo_provider_available = False
+
 
 # ==============================================================================
 # ORBITAL GATEWAY MODULE IMPORTS (5-Pillar Perception Layer)
@@ -351,7 +359,6 @@ def tool_report_generator(title: str, sections: dict | None = None) -> str:
     return "\n".join(out)[:1200]
 
 
-
 def _get_gestor_candidatos():
     from candidatos_memoria import GestorMemoriaCandidatos
     return GestorMemoriaCandidatos()
@@ -392,6 +399,7 @@ def tool_candidate_review(
         out = gestor.rechazar_candidato(candidato_id=candidato_id, actor=actor, retirar=bool(retirar))
         return json.dumps({"ok": True, "accion": "rechazado", "registro": out}, ensure_ascii=False)
     return json.dumps({"ok": False, "error": f"Acción inválida: {accion}"}, ensure_ascii=False)
+
 
 REA_ALLOWED_COMMANDS = {
     "doctor",
@@ -479,6 +487,7 @@ def tool_rea_analyze(
 
     return json.dumps(payload, ensure_ascii=False)
 
+
 RAG_DEFAULT_DOCS = [
     "README.md",
     "persona_manifest.md",
@@ -530,6 +539,7 @@ def _rag_terms(query: str) -> list[str]:
                     out.append(part)
     return out[:12]
 
+
 def _rag_scored_matches(query: str, top_k: int = 4, include_curada: bool = True) -> list[dict]:
     terms = _rag_terms(query)
     if not terms:
@@ -552,7 +562,9 @@ def _rag_scored_matches(query: str, top_k: int = 4, include_curada: bool = True)
     extra_tools = sorted(f"tools_ondemand/{x.name}" for x in Path("tools_ondemand").glob("*.py") if x.name != "__init__.py")
     for rel in RAG_DEFAULT_DOCS + extra_tools:
         try:
-            repo_dir = Path(__file__).resolve().parent; cand = (repo_dir / rel).resolve(); sp = cand if cand.exists() else _safe_path(rel)
+            repo_dir = Path(__file__).resolve().parent
+            cand = (repo_dir / rel).resolve()
+            sp = cand if cand.exists() else _safe_path(rel)
             if not sp.exists() or not sp.is_file() or sp.suffix.lower() in BLOCKED_SUFFIXES or sp.name.startswith(".env"):
                 continue
             raw = sp.read_text(encoding="utf-8", errors="replace")[:80000]
@@ -570,6 +582,7 @@ def _rag_scored_matches(query: str, top_k: int = 4, include_curada: bool = True)
     scored.sort(key=lambda x: (-x["score"], x["source"]))
     return scored[:k]
 
+
 def _build_rag_context_block(query: str, top_k: int = 3, max_chars: int = 900) -> str:
     matches = _rag_scored_matches(query, top_k=top_k, include_curada=True)
     if not matches:
@@ -584,12 +597,14 @@ def _build_rag_context_block(query: str, top_k: int = 3, max_chars: int = 900) -
         used += len(row) + 1
     return "\n".join(lines) if len(lines) > 2 else ""
 
+
 def tool_rag_search(query: str, top_k: int = 4, include_curada: bool = True) -> str:
     q = (query or "").strip()
     if not q:
         return json.dumps({"ok": False, "error": "Consulta vacia para RAG."}, ensure_ascii=False)
     matches = _rag_scored_matches(q, top_k=top_k, include_curada=include_curada)
     return json.dumps({"ok": True, "query": tool_redact(q[:200]), "matches_count": len(matches), "results": matches}, ensure_ascii=False)
+
 
 LIGHT_TOOLS = {
     "file_read": lambda a: tool_file_read(a.get("path", ""), a.get("max_lines", 120)),
@@ -1276,10 +1291,24 @@ async def api_status():
         "active_engine": LAST_INFERENCE_ENGINE,
         "neural_graph_available": neural_graph_available,
         "env_context_available": env_context_available,
+        "geo_provider_available": geo_provider_available,
         "orbital_gateway_available": ORBITAL_GATEWAY_AVAILABLE,
         "orbital_import_error": ORBITAL_IMPORT_ERROR,
     }
 
+
+@app.get("/api/system/location")
+async def api_system_location(force_refresh: bool = False):
+    if not geo_provider_available or geo_provider is None:
+        return {"available": False, "location": None, "error": "geo_provider unavailable"}
+    try:
+        loc = geo_provider.get_location(force_refresh=force_refresh)
+        if loc is None:
+            return {"available": False, "location": None}
+        payload = loc.to_dict() if hasattr(loc, "to_dict") else loc
+        return {"available": True, "location": payload}
+    except Exception as exc:
+        return {"available": False, "location": None, "error": str(exc)}
 
 
 def _verify_remi_token(x_remi_token: str | None) -> None:
