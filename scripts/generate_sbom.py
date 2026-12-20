@@ -110,9 +110,11 @@ def _merge_existing_component_metadata(sbom: dict, existing_sbom: dict) -> None:
         prev = ex_by_name.get(comp.get("name", "").lower())
         if not prev:
             continue
-        for field in ("supplier", "description", "licenses", "cpe", "hashes"):
-            if not comp.get(field) and prev.get(field):
+        for field in ("supplier", "description", "cpe", "hashes"):
+            if prev.get(field):
                 comp[field] = prev[field]
+        if prev.get("licenses"):
+            comp["licenses"] = prev["licenses"]
         if prev.get("externalReferences"):
             cur_refs = comp.get("externalReferences") or []
             seen = {(r.get("type"), r.get("url")) for r in cur_refs if isinstance(r, dict)}
