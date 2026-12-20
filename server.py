@@ -899,6 +899,39 @@ def web_search(query: str, max_results: int = 5) -> list[dict]:
     return resultados[:max_results]
 
 
+def _read_local_tech_brief(max_chars: int = 1800) -> str:
+    brief_path = Path("/home/ramon/REMI_CORE/logs/latest_tech_brief.md")
+    if not brief_path.exists():
+        return ""
+    try:
+        raw = brief_path.read_text(encoding="utf-8", errors="ignore").strip()
+        return raw[:max_chars]
+    except Exception:
+        return ""
+
+
+def _build_live_process_snapshot() -> str:
+    import subprocess
+    targets = {
+        "ollama": "ollama",
+        "mongod": "mongod",
+        "backend_5000": "uvicorn server:app",
+        "frontend_3000": "next-server",
+        "vigia_ingresos.py": "vigia_ingresos.py",
+        "watchtower_sentinel.py": "watchtower_sentinel.py",
+    }
+    try:
+        out = subprocess.check_output(["ps", "-eo", "pid,args"], text=True, timeout=3)
+    except Exception:
+        return "[TELEMETRIA LOCAL]: No disponible en este ciclo."
+    lines = []
+    for label, pattern in targets.items():
+        matched = [ln.strip() for ln in out.splitlines() if pattern in ln and "grep" not in ln]
+        status = f"ACTIVO ({len(matched)} proc)" if matched else "INACTIVO (no corre en memoria)"
+        lines.append(f"- {label}: {status}")
+    return "[TELEMETRIA REAL DE PROCESOS (ps en vivo)]\n" + "\n".join(lines)
+
+
 def _build_web_context_block(prompt_usuario: str) -> str:
     msg = (prompt_usuario or "").strip()
     if not msg:
@@ -910,6 +943,14 @@ def _build_web_context_block(prompt_usuario: str) -> str:
         return ""
 
     partes = []
+    if any(k in low for k in ("reportame", "sistema", "estado", "procesos", "ps", "vigia", "watchtower")):
+        snap = _build_live_process_snapshot()
+        partes.append(snap)
+        partes.append("[REGLA DE VERDAD OPERATIVA]: Reporta unicamente el estado real indicado arriba. Si un proceso figura como INACTIVO, NO digas que esta activo ni que esta verificado en memoria.")
+    if any(k in low for k in ("web", "internet", "noticia", "noticias", "actualidad", "tech", "reportame", "actualiz")):
+        local_brief = _read_local_tech_brief(max_chars=1800)
+        if local_brief:
+            partes.append(f"[TECH BRIEF LOCAL VERIFICADO EN DISCO]:\n{local_brief}")
     for u in urls[:2]:
         try:
             contenido = web_fetch(u, max_chars=2200)
@@ -1163,7 +1204,11 @@ def consultar_remi(prompt_usuario: str, system_prompt: str, mode: str = ""):
     modo_resuelto = resolver_modo_remi(prompt_usuario, mode)
     es_profesional = (modo_resuelto == "profesional")
     rag_part = _build_rag_context_block(prompt_usuario, top_k=3) if es_profesional else ""
-    web_part = _build_web_context_block(prompt_usuario) if es_profesional else ""
+    _necesita_contexto_operativo = any(k in (prompt_usuario or "").lower() for k in (
+        "reportame", "sistema", "estado", "procesos", "ps", "vigia", "watchtower",
+        "web", "internet", "noticia", "noticias", "actualidad", "tech", "actualiz", "http"
+    ))
+    web_part = _build_web_context_block(prompt_usuario) if (es_profesional or _necesita_contexto_operativo) else ""
     effective_system_prompt = _build_runtime_system_prompt(system_prompt, prompt_usuario, modo_resuelto) + rag_part + web_part
     cerebras_model = (os.getenv("CEREBRAS_MODEL") or "qwen-3.8-27b").strip()
     cerebras_err_msg = ""
@@ -1193,7 +1238,7 @@ def consultar_remi(prompt_usuario: str, system_prompt: str, mode: str = ""):
             ollama_user_prompt = f"{prompt_usuario[:350]}\nRef: {rag_ctx[:320]}"
     LAST_INFERENCE_ENGINE = "Ollama remi:3b"
     try:
-        client = ollama.Client(host=os.getenv("OLLAMA_URL", "http://127.0.0.1:11434"), timeout=10)
+        client = ollama.Client(host=os.getenv("OLLAMA_URL", "http://127.0.0.1:11434"), timeout=150)
         response = client.chat(
             model="remi:3b",
             keep_alive="10m",
@@ -1221,8 +1266,13 @@ def consultar_remi(prompt_usuario: str, system_prompt: str, mode: str = ""):
             return "Cerebras reporta error 402 (sin crédito/saldo) y el respaldo local no devolvió texto. Verifica saldo en Cerebras o el modelo local.", "Fallback Aviso"
         return "ERROR: Null payload returned by local inference engine.", LAST_INFERENCE_ENGINE
     except Exception as e:
+        print(f"[Ollama remi:3b error]: {type(e).__name__}: {e}")
         if cerebras_billing_block:
-            return "Cerebras devolvió 402 (Payment Required) y Ollama local agotó su tiempo en CPU. Revisa crédito o API de Cerebras; los servicios locales (:3000, :5001 MCP, MongoDB y Vega TTS) siguen activos.", "Cerebras 402 / Local Timeout"
+            return (
+                "Cerebras devolvio 402 y el modelo local tardó más de lo previsto en CPU. "
+                "Prueba con una pregunta más corta o directa.",
+                "Fallback Corto (402 + Timeout)",
+            )
         return f"Respaldo local sin respuesta a tiempo ({e}). Verifica Ollama o Cerebras.", "Fallback Timeout"
 
 
