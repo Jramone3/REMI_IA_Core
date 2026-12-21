@@ -168,13 +168,7 @@
           "value": ">=0.29.0"
         }
       ],
-      "version": "0.54.0",
-      "hashes": [
-        {
-          "alg": "SHA-1",
-          "content": "f2f65902f0b8780bb9e404fb1998a47bc47c64c8"
-        }
-      ]
+      "version": "0.54.0"
     },
     {
       "type": "application",
@@ -230,12 +224,6 @@
         "name": "Saurabh Kumar"
       },
       "description": "Read key-value pairs from a .env file and set them as environment variables",
-      "hashes": [
-        {
-          "alg": "SHA-1",
-          "content": "a565c2cc41599c48eabc6b7b7f5b826d43c5a6d7"
-        }
-      ],
       "licenses": [
         {
           "license": {
@@ -385,12 +373,6 @@
         "name": "Python Software Foundation"
       },
       "description": "Python HTTP for Humans.",
-      "hashes": [
-        {
-          "alg": "SHA-1",
-          "content": "6e83187b8feb273ed4c6cdab5efd8d54901dfab3"
-        }
-      ],
       "licenses": [
         {
           "license": {

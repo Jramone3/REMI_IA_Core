@@ -275,6 +275,19 @@ def run_sbom4python(req_file: Path) -> dict:
 
 
 
+def _strip_volatile_component_fields(sbom: dict) -> None:
+    for comp in sbom.get("components", []):
+        if not isinstance(comp, dict):
+            continue
+        comp.pop("hashes", None)
+        props = comp.get("properties")
+        if isinstance(props, list):
+            comp["properties"] = [
+                pr for pr in props
+                if not (isinstance(pr, dict) and pr.get("name") == "License Comments")
+            ]
+
+
 def main() -> None:
     OUT_SBOM.parent.mkdir(parents=True, exist_ok=True)
     existing_sbom = json.loads(OUT_SBOM.read_text(encoding="utf-8")) if OUT_SBOM.exists() else {}
@@ -283,6 +296,7 @@ def main() -> None:
     pins = pinned_versions(REQ_FILE)
     sbom = run_sbom4python(REQ_FILE)
     sbom = enrich_sbom(sbom, constraints, pins, existing_vers, existing_sbom)
+    _strip_volatile_component_fields(sbom)
     payload = json.dumps(sbom, indent=2, ensure_ascii=False) + "\n"
     OUT_SBOM.write_text(payload, encoding="utf-8")
     digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
