@@ -932,12 +932,25 @@ def _build_live_process_snapshot() -> str:
     return "[TELEMETRIA REAL DE PROCESOS (ps en vivo)]\n" + "\n".join(lines)
 
 
+# REMI_WEB_FETCH_POLISH_V1
+import sys as _sys_remi_fetch, time as _time_remi_fetch
+
+def _remi_clean_url(url: str) -> str:
+    return (url or "").strip().rstrip(".,;:)]}>\"\'")
+
+def _remi_log_fetch(url: str, status: str, elapsed_ms: int, note: str = "") -> None:
+    msg = f"[REMI_FETCH] url={url} status={status} elapsed_ms={elapsed_ms}"
+    if note:
+        msg += f" note={note}"
+    print(msg, file=_sys_remi_fetch.stderr, flush=True)
+
+
 def _build_web_context_block(prompt_usuario: str) -> str:
     msg = (prompt_usuario or "").strip()
     if not msg:
         return ""
     urls = _re_lib.findall(r"https?://[^\s<>()\"']+", msg)
-    triggers = ("internet", "web", "busca", "buscar", "google", "github", "noticia", "noticias", "precio", "actualidad", "url", "http")
+    triggers = ("internet", "web", "busca", "buscar", "google", "github", "noticia", "noticias", "precio", "actualidad", "url", "http", "utc", "hora", "release", "tag", "clima", "cotizacion")
     low = msg.lower()
     if not urls and not any(k in low for k in triggers):
         return ""
@@ -951,11 +964,17 @@ def _build_web_context_block(prompt_usuario: str) -> str:
         local_brief = _read_local_tech_brief(max_chars=1800)
         if local_brief:
             partes.append(f"[TECH BRIEF LOCAL VERIFICADO EN DISCO]:\n{local_brief}")
-    for u in urls[:2]:
+    for raw_u in urls[:2]:
+        u = _remi_clean_url(raw_u)
+        _t0 = _time_remi_fetch.monotonic()
         try:
             contenido = web_fetch(u, max_chars=2200)
+            _ms = int((_time_remi_fetch.monotonic() - _t0) * 1000)
+            _remi_log_fetch(u, "OK", _ms, f"chars={len(str(contenido))}")
             partes.append(f"[WEB FETCH {u}]: {contenido}")
         except Exception as exc:
+            _ms = int((_time_remi_fetch.monotonic() - _t0) * 1000)
+            _remi_log_fetch(u, "ERROR", _ms, str(exc)[:160])
             partes.append(f"[WEB FETCH ERROR {u}]: {exc}")
 
     if not urls:
@@ -1378,6 +1397,16 @@ async def health_check():
     }
 
 
+
+def _remi_telemetry_block() -> str:
+    try:
+        import sys
+        if "/home/ramon/REMI_CORE" not in sys.path: sys.path.insert(0, "/home/ramon/REMI_CORE")
+        from telemetry_injector import build_telemetry_header
+        return build_telemetry_header().strip()
+    except Exception as exc:
+        return f"[TELEMETRIA REAL DE PROCESOS]\nESTADO: NO_DISPONIBLE ({exc})"
+
 @app.post("/api/remi")
 async def endpoint_remi(req: RemiRequest, x_remi_token: str | None = Header(default=None)):
     _verify_remi_token(x_remi_token)
@@ -1395,7 +1424,12 @@ async def endpoint_remi(req: RemiRequest, x_remi_token: str | None = Header(defa
             mem_ctx = build_enriched_prompt(user_msg)
             if "[CONTEXTO REMI]" in mem_ctx:
                 ctx_only = mem_ctx.split("Pregunta:")[0].strip()
-                enriched_msg = f"{ctx_only}\n\n{enriched_msg}"
+                _telem_keys = ("telemetr", "estado", "nodo", "ramon-desktop", "servicio", "systemd", "puertos", "mongod", "mcp", "bunker", "authbridge", "uptime", "disco", "ram")
+                if any(k in user_msg.lower() for k in _telem_keys):
+                    telem_hdr = _remi_telemetry_block()
+                    enriched_msg = f"{telem_hdr}\n\n{ctx_only}\n\n{enriched_msg}"
+                else:
+                    enriched_msg = f"{ctx_only}\n\n{enriched_msg}"
         except Exception as _mem_exc:
             logger.warning("Memory bridge skip: %s", _mem_exc)
     else:
