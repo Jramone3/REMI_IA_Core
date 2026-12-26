@@ -19,12 +19,12 @@ def get_remi_environmental_context() -> Dict[str, Any]:
     Collects real environmental and runtime context for ramon-desktop.
     """
     now = datetime.now()
-    sda7_mounted = os.path.ismount("/mnt/sda7") or os.path.exists("/mnt/sda7/REMI")
+    sda7_mounted = os.path.ismount("/home/ramon/REMI_CORE/bunker") or os.path.exists("/home/ramon/REMI_CORE/bunker/REMI")
 
     disk_info: Dict[str, Any] = {"sda7_accessible": sda7_mounted}
-    if os.path.exists("/mnt/sda7"):
+    if os.path.exists("/home/ramon/REMI_CORE/bunker"):
         try:
-            usage = shutil.disk_usage("/mnt/sda7")
+            usage = shutil.disk_usage("/home/ramon/REMI_CORE/bunker")
             disk_info["sda7_free_gb"] = round(usage.free / (1024 ** 3), 2)
             disk_info["sda7_total_gb"] = round(usage.total / (1024 ** 3), 2)
         except OSError as exc:

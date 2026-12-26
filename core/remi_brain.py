@@ -20,9 +20,9 @@ def resolve_graph_path() -> Path:
         return Path(env_path).expanduser()
 
     candidates = [
-        Path("/mnt/sda7/REMI_NEURAL_GRAFO"),
-        Path("/mnt/sda7/REMI_NEURAL_GRAPH"),
-        Path("/mnt/sda7/REMI_BUNKER_MASTER/remi_graphify"),
+        Path("/home/ramon/REMI_CORE/bunker/REMI_NEURAL_GRAFO"),
+        Path("/home/ramon/REMI_CORE/bunker/REMI_NEURAL_GRAPH"),
+        Path("/home/ramon/REMI_CORE/bunker/REMI_BUNKER_MASTER/remi_graphify"),
     ]
     for candidate in candidates:
         if candidate.exists():
