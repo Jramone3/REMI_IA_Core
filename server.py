@@ -57,6 +57,7 @@ except ImportError:
 try:
     from core.context_engine import get_remi_environmental_context
     from core.context_engine import get_rsi_guardrails
+    from core.remi_brain import record_rsi_feedback
     env_context_available = True
 except ImportError:
     def get_remi_environmental_context():
@@ -1451,7 +1452,27 @@ async def endpoint_remi(req: RemiRequest, x_remi_token: str | None = Header(defa
     else:
         enriched_msg = user_msg
     try:
-        reply_text, engine_used = consultar_remi(enriched_msg, DEFAULT_SYSTEM_PROMPT, mode=modo_activo)
+        try:
+            reply_text, engine_used = consultar_remi(enriched_msg, DEFAULT_SYSTEM_PROMPT, mode=modo_activo)
+            if not (reply_text or "").strip():
+                record_rsi_feedback(
+                    domain="api_remi",
+                    prompt_text=req.message[:200],
+                    outcome="error",
+                    lesson="Empty reply from consultar_remi",
+                    confidence=0.65,
+                    status="candidate",
+                )
+        except Exception as exc:
+            record_rsi_feedback(
+                domain="api_remi",
+                prompt_text=req.message[:200],
+                outcome="error",
+                lesson=f"Endpoint exception: {type(exc).__name__}",
+                confidence=0.75,
+                status="candidate",
+            )
+            raise
     except Exception as exc:
         err_msg = f"❌ Inference error: {exc}"
         return {
