@@ -85,3 +85,44 @@ def consultar_grafo_neuronal(query: str, max_matches: int = 10) -> str:
 if __name__ == "__main__":
     test_query = sys.argv[1] if len(sys.argv) > 1 else "system_status"
     print(consultar_grafo_neuronal(test_query))
+
+# --- RSI Feedback Helper ---
+def record_rsi_feedback(
+    domain: str,
+    prompt_text: str,
+    outcome: str,
+    lesson: str,
+    confidence: float = 0.65,
+    status: str = "candidate",
+) -> None:
+    """Records an episodic RSI lesson (excludes boot checks and news logs by policy)."""
+    lowered = domain.lower()
+    if any(tag in lowered for tag in ("boot_check", "news_log", "raw_telemetry")):
+        return
+
+    profile_path = Path(__file__).resolve().parent.parent / "agent_profile.json"
+    try:
+        import json
+        profile = json.loads(profile_path.read_text(encoding="utf-8"))
+    except Exception:
+        profile = {}
+
+    policy = profile.get("rsi_policy", {})
+    if policy and not policy.get("enabled", False):
+        return
+
+    from core.rsi_engine import RSIEngine
+
+    engine = RSIEngine(
+        store_path=policy.get("storage_path", "/home/ramon/REMI_CORE/bunker/rsi_lessons.jsonl"),
+        max_iterations=policy.get("max_iterations_per_task", 2),
+    )
+    ctx_hash = engine.hash_context(f"{domain}:{prompt_text}")
+    engine.record_lesson(
+        domain=domain,
+        context_hash=ctx_hash,
+        outcome=outcome,
+        lesson=lesson,
+        confidence=confidence,
+        status=status,
+    )

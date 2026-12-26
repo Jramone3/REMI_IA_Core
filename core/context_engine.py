@@ -8,6 +8,7 @@ Collects live host, time, and storage mount telemetry for Aragua, Venezuela.
 
 import json
 import os
+from pathlib import Path
 import platform
 import shutil
 from datetime import datetime
@@ -54,3 +55,33 @@ def get_remi_environmental_context() -> Dict[str, Any]:
 
 if __name__ == "__main__":
     print(json.dumps(get_remi_environmental_context(), indent=2, ensure_ascii=False))
+
+# --- RSI Guardrail Helper ---
+def get_rsi_guardrails(domain: str = "general", include_candidates: bool = False, limit: int = 3) -> str:
+    """Loads bounded RSI policy from agent_profile.json and returns formatted guardrails."""
+    profile_path = Path(__file__).resolve().parent.parent / "agent_profile.json"
+    try:
+        profile = json.loads(profile_path.read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+
+    policy = profile.get("rsi_policy", {})
+    if not policy.get("enabled", False):
+        return ""
+
+    try:
+        from pathlib import Path as _Path
+        from core.rsi_engine import RSIEngine
+    except Exception:
+        return ""
+
+    engine = RSIEngine(
+        store_path=policy.get("storage_path", "/home/ramon/REMI_CORE/bunker/rsi_lessons.jsonl"),
+        max_iterations=policy.get("max_iterations_per_task", 2),
+    )
+    formatted = engine.format_prompt_guardrails(
+        domain=domain,
+        limit=limit,
+        include_candidates=include_candidates,
+    )
+    return formatted or ""
