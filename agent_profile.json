@@ -18,5 +18,21 @@
     "tone": "Technical, Rigorous, Sovereign",
     "time_format": "12-hour AM/PM",
     "truth_policy": "Strict Empirical Grounding"
+  },
+  "rsi_policy": {
+    "enabled": true,
+    "max_iterations_per_task": 2,
+    "allowed_targets": [
+      "episodic_lessons",
+      "prompt_templates",
+      "graph_weights"
+    ],
+    "require_human_approval_for_code": true,
+    "storage_path": "/home/ramon/REMI_CORE/bunker/rsi_lessons.jsonl",
+    "exclude_from_git": [
+      "boot_checks",
+      "news_logs",
+      "raw_telemetry"
+    ]
   }
 }

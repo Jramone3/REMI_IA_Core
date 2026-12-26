@@ -16,6 +16,7 @@ The REMI_IA_Core repository was established with the explicit purpose of transce
 2. Computational Sovereignty: Decentralized hot-processing on local hardware powered by low-latency inference via Ollama (remi:3b), free from arbitrary external restrictions or censorship.
 3. Multidimensional Perception: Real-time sensorics granting spatial, atmospheric, and orbital awareness through its 5-Pillar Gateway Matrix.
 4. Resilience & Self-Healing: Continuous background daemon monitoring (remi_supervisor.py) capable of detecting service disruptions and restoring its own infrastructure transparently.
+5. Bounded Recursive Self-Improvement (RSI): Controlled criterion and self-correction using episodic lessons, verified heuristics, and human-approved diffs; boot checks, raw telemetry, and news logs remain outside Git.
 
 ## 🏗️ 3. Digital Bunker Architecture
 REMI operates through a decoupled, modular architecture engineered for maximum portability:

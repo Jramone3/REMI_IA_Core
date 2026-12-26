@@ -22,3 +22,6 @@ __pycache__/
 # Curated and candidate memory state
 memoria/*.json
 *.bak_*
+rsi_lessons.jsonl
+*boot_check*
+*news_log*
