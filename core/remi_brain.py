@@ -118,7 +118,7 @@ def record_rsi_feedback(
         max_iterations=policy.get("max_iterations_per_task", 2),
     )
     ctx_hash = engine.hash_context(f"{domain}:{prompt_text}")
-    engine.record_lesson(
+    return engine.record_lesson(
         domain=domain,
         context_hash=ctx_hash,
         outcome=outcome,

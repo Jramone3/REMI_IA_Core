@@ -50,6 +50,9 @@ def main() -> int:
             confidence=args.confidence,
             status=args.status,
         )
+        if entry is None:
+            print("SKIPPED (disabled or excluded by policy)")
+            return 0
         print(f"OK hash={entry.context_hash} status={entry.status}")
         return 0
 
