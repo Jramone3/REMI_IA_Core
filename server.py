@@ -56,6 +56,8 @@ except ImportError:
 
 try:
     from core.context_engine import get_remi_environmental_context
+    from core.context_engine import get_rsi_guardrails
+    from core.remi_brain import record_rsi_feedback
     env_context_available = True
 except ImportError:
     def get_remi_environmental_context():
@@ -1214,6 +1216,21 @@ def _build_runtime_system_prompt(system_prompt: str, prompt_usuario: str = "", m
 - Cuando reportes noticias en otro idioma (por ejemplo inglés), conserva el título original exacto y agrega un resumen breve en español.
 - No traduzcas nombres propios ni títulos técnicos de forma que alteren su referencia original.
 """
+    # --- RSI Guardrails Injection ---
+    try:
+        _q = (prompt_usuario or "").lower()
+        if any(k in _q for k in ("systemd", "service", "systemctl", "uvicorn", "bunker", "mcp", "mongod", "ollama")):
+            _rsi_domain = "systemd_ops"
+        elif any(k in _q for k in ("git", "commit", "diff", "repo", "rama", "branch")):
+            _rsi_domain = "git_ops"
+        else:
+            _rsi_domain = "general"
+        _rsi_block = get_rsi_guardrails(domain=_rsi_domain, include_candidates=False, limit=3)
+        if _rsi_block:
+            _news_rule = f"{_news_rule}\n\n{_rsi_block}"
+    except Exception:
+        pass
+
     return pro_base + clock_note + _news_rule
 
 
@@ -1435,7 +1452,27 @@ async def endpoint_remi(req: RemiRequest, x_remi_token: str | None = Header(defa
     else:
         enriched_msg = user_msg
     try:
-        reply_text, engine_used = consultar_remi(enriched_msg, DEFAULT_SYSTEM_PROMPT, mode=modo_activo)
+        try:
+            reply_text, engine_used = consultar_remi(enriched_msg, DEFAULT_SYSTEM_PROMPT, mode=modo_activo)
+            if not (reply_text or "").strip():
+                record_rsi_feedback(
+                    domain="api_remi",
+                    prompt_text=req.message[:200],
+                    outcome="error",
+                    lesson="Empty reply from consultar_remi",
+                    confidence=0.65,
+                    status="candidate",
+                )
+        except Exception as exc:
+            record_rsi_feedback(
+                domain="api_remi",
+                prompt_text=req.message[:200],
+                outcome="error",
+                lesson=f"Endpoint exception: {type(exc).__name__}",
+                confidence=0.75,
+                status="candidate",
+            )
+            raise
     except Exception as exc:
         err_msg = f"❌ Inference error: {exc}"
         return {

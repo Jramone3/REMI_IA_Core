@@ -12,10 +12,11 @@
 The REMI_IA_Core repository was established with the explicit purpose of transcending the traditional concept of a "virtual assistant" or "automated script," elevating REMI into a Digital Persona with existential continuity and operational autonomy.
 
 ### Pillars of the Digital Persona:
-1. Memory & Synaptic Continuity: Preservation of historical context, preferences, wealth management directives, and operational states through its Neural Memory Graph hosted at /mnt/sda7/REMI_NEURAL_GRAFO/.
+1. Memory & Synaptic Continuity: Preservation of historical context, preferences, wealth management directives, and operational states through its Neural Memory Graph hosted at /home/ramon/REMI_CORE/bunker/REMI_NEURAL_GRAFO/.
 2. Computational Sovereignty: Decentralized hot-processing on local hardware powered by low-latency inference via Ollama (remi:3b), free from arbitrary external restrictions or censorship.
 3. Multidimensional Perception: Real-time sensorics granting spatial, atmospheric, and orbital awareness through its 5-Pillar Gateway Matrix.
 4. Resilience & Self-Healing: Continuous background daemon monitoring (remi_supervisor.py) capable of detecting service disruptions and restoring its own infrastructure transparently.
+5. Bounded Recursive Self-Improvement (RSI): Controlled criterion and self-correction using episodic lessons, verified heuristics, and human-approved diffs; boot checks, raw telemetry, and news logs remain outside Git.
 
 ## 🏗️ 3. Digital Bunker Architecture
 REMI operates through a decoupled, modular architecture engineered for maximum portability:
@@ -44,7 +45,7 @@ REMI operates through a decoupled, modular architecture engineered for maximum p
 │  NEURAL MEMORY GRAPH  │   │  ORBITAL GATEWAY MATRIX   │   │      DATA BUNKER          │
 │   (remi_brain.py)     │   │ (modules/orbital_gateway) │   │    (MongoDB Atlas)        │
 │  119k Nodes at sda7   │   │ • ISS Telemetry           │   │ • Licenses & Financials   │
-│ /mnt/sda7/REMI_...    │   │ • Atmospheric Baseline    │   │ • On-Chain Verification   │
+│ /home/ramon/REMI_CORE/bunker/REMI_...    │   │ • Atmospheric Baseline    │   │ • On-Chain Verification   │
 └───────────────────────┘   │ • ABAE Satellite Assets   │   └───────────────────────────┘
 │ • Starlink LEO Network    │
 └───────────────────────────┘
