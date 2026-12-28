@@ -608,6 +608,20 @@ def tool_rag_search(query: str, top_k: int = 4, include_curada: bool = True) -> 
     return json.dumps({"ok": True, "query": tool_redact(q[:200]), "matches_count": len(matches), "results": matches}, ensure_ascii=False)
 
 
+
+# --- AUTO-SYNC CAPABILITIES MANIFEST (NO SUBIR LOGS INTERNOS A GIT) ---
+RUNTIME_CAPABILITIES_SYNC = {
+    "mcp_endpoint": "http://127.0.0.1:5001/mcp/tools",
+    "mcp_tools_live": ['get_system_status', 'read_bunker_directory', 'sync_to_notion', 'crm_get_records', 'crm_add_record', 'execute_safe_shell'],
+    "ondemand_modules": ["browser_tool", "net_diag_tool", "orchestrator_tool"],
+    "subsystems_status": {
+        "REA": "partial (rea_analyze in LIGHT_TOOLS; remi-mcp-rea module present)",
+        "MCP": "online (remi-mcp.service port 5001)",
+        "GRAFO": "check_binary (graphify-mcp / pending core binding)",
+        "PoC": "unregistered_in_light_tools",
+    },
+}
+
 LIGHT_TOOLS = {
     "file_read": lambda a: tool_file_read(a.get("path", ""), a.get("max_lines", 120)),
     "file_search": lambda a: tool_file_search(a.get("pattern", ""), a.get("subdir", "."), a.get("max_results", 30)),
@@ -1205,7 +1219,7 @@ def _build_runtime_system_prompt(system_prompt: str, prompt_usuario: str = "", m
         + "[CAPACIDADES Y HERRAMIENTAS REALES DEL SISTEMA]" + nl
         + "Tus unicas herramientas ligeras registradas en LIGHT_TOOLS son: "
         + ", ".join(sorted(LIGHT_TOOLS.keys())) + ". "
-        + "Ademas dispones de herramientas bajo demanda ([HEAVY:...]) y del servidor MCP en el puerto 5001 cuando este en linea. "
+        + "Ademas dispones de herramientas bajo demanda ([HEAVY:...]) y del servidor MCP en el puerto 5001: "+ ", ".join(RUNTIME_CAPABILITIES_SYNC.get("mcp_tools_live", [])) + ". "+ "Estado subsistemas: " + ", ".join(f"{k}={v}" for k, v in RUNTIME_CAPABILITIES_SYNC.get("subsystems_status", {}).items()) + ". "
         + "REGLA ESTRICTA DE VERACIDAD: Nunca inventes nombres de herramientas ni completes listas hasta un numero arbitrario (como '20 principales'). "
         + "Si te piden listar herramientas, enumera unicamente las reales listadas arriba o las devueltas por el MCP. "
         + "Usa rag_search para consultar evidencia interna y nunca escribas directamente en curada.json sin aprobacion explicita de Ramon."

@@ -1,0 +1,59 @@
+{
+  "node": "ramon-desktop",
+  "runtime_core": {
+    "service": "remi.service",
+    "port": 5000,
+    "light_tools_count": 18
+  },
+  "runtime_mcp": {
+    "service": "remi-mcp.service",
+    "port": 5001,
+    "tools_live": [
+      "get_system_status",
+      "read_bunker_directory",
+      "sync_to_notion",
+      "crm_get_records",
+      "crm_add_record",
+      "execute_safe_shell"
+    ]
+  },
+  "ondemand_modules": {
+    "browser_tool.py": [
+      "_run_playwright",
+      "browser_automation"
+    ],
+    "net_diag_tool.py": [
+      "dns_lookup",
+      "network_probe"
+    ],
+    "orchestrator_tool.py": [
+      "context_memory",
+      "task_orchestrator"
+    ]
+  },
+  "unwired_modules": {
+    "app.py": [
+      "verificar_tx_base",
+      "obtener_saldo_gas_bunker",
+      "generar_factura_digital"
+    ],
+    "candidatos_memoria.py": [
+      "redactar_secretos",
+      "calcular_hash_canonico",
+      "_escritura_atomica",
+      "_cargar_lista_json",
+      "validar_candidato",
+      "GestorMemoriaCandidatos"
+    ]
+  },
+  "quarantined": [
+    "remi_supervisor.py"
+  ],
+  "mirrors_and_refs": {
+    "deploy_mirror_exists": false,
+    "bunker_mcp_exists": true,
+    "broken_refs": [
+      "watchtower_sentinel.py"
+    ]
+  }
+}
