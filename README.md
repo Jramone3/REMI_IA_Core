@@ -11,7 +11,7 @@ Dentro del ecosistema de repositorios, **REMI_IA_Core** concentra el núcleo mod
 
 ## Arquitectura del Sistema
 
-* **Núcleo y supervisión (`server.py`, `remi_supervisor.py`):** API en FastAPI (por defecto en `127.0.0.1:5000`), supervisión continua del proceso de servicio y enrutamiento de motores de inferencia.
+* **Núcleo y supervisión (`server.py`, `systemd`):** API en FastAPI (por defecto en `127.0.0.1:5000`), gestión de servicio vía `remi.service` / `remi-mcp.service` y enrutamiento de motores de inferencia.
 * **Matriz de percepción (`modules/orbital_gateway/`):**
   1. `telemetry_engine.py`: Seguimiento orbital en vivo y parámetros de radiación solar para la Estación Espacial Internacional (ISS).
   2. `earth_observer.py`: Evaluación meteorológica y baseline atmosférico.

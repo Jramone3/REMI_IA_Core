@@ -9,7 +9,7 @@
   },
   "core_infrastructure": {
     "local_inference_engine": "Ollama / remi:3b",
-    "supervisor_daemon": "remi_supervisor.py",
+    "supervisor_daemon": "systemd:remi.service",
     "neural_memory_path": "/home/ramon/REMI_CORE/bunker/REMI_NEURAL_GRAFO/",
     "deployment_node": "ramon-desktop"
   },
